@@ -1,7 +1,7 @@
 {
   "name": "serverkit-official",
   "schema_version": 1,
-  "updated": "2026-11-14",
+  "updated": "2026-11-15",
   "count": 218,
   "templates": [
     {
@@ -120,7 +120,7 @@
     {
       "id": "authelia",
       "name": "Authelia",
-      "version": "4.37",
+      "version": "4.39",
       "description": "Authentication and authorization server providing 2FA and SSO",
       "icon": "https://serverkit.ai/imgs/template-icons/authelia.png",
       "categories": [
@@ -128,7 +128,7 @@
         "authentication",
         "sso"
       ],
-      "sha256": "b8a52861fe2a00f1c2adc69d2dba6004d8fb1a955e718cce6a0b81b76d74b022"
+      "sha256": "635fd0090bc18a53247306a9ac26dbab5ecd4bc4def4c7df0e72b21175a217c7"
     },
     {
       "id": "authentik",
@@ -277,7 +277,7 @@
         "support",
         "communication"
       ],
-      "sha256": "c236a74c10897be3d2fa23671738d4e0a6b36973e9743aafc6688f7f627153ed"
+      "sha256": "93d1b1d9b71a0e78a7a594f1717619176e9da9f3962de3fd1c3458a5b7f76ea0"
     },
     {
       "id": "chroma",
@@ -295,7 +295,7 @@
     {
       "id": "code-server",
       "name": "Code Server",
-      "version": "4.20",
+      "version": "4.145",
       "description": "VS Code in the browser with full IDE features and extensions support",
       "icon": "https://serverkit.ai/imgs/template-icons/code-server.ico",
       "categories": [
@@ -303,12 +303,12 @@
         "ide",
         "productivity"
       ],
-      "sha256": "f0173e5830a750c8859e245c6c5f5910d85c1427c55be5066c18e9eb31394fbf"
+      "sha256": "d656a5cd657ca452a7258a3a562780152404068987c5894dd123027b326c9bb3"
     },
     {
       "id": "crowdsec",
       "name": "CrowdSec",
-      "version": "1.6",
+      "version": "1.8",
       "description": "Collaborative security engine for detecting and blocking threats",
       "icon": "https://serverkit.ai/imgs/template-icons/crowdsec.png",
       "categories": [
@@ -316,7 +316,7 @@
         "firewall",
         "threat-detection"
       ],
-      "sha256": "48ed713f575c5234720f6fad1d7a6c273a8dcd43a493813abcafae99e072f745"
+      "sha256": "80ac48f8bd9088a68273c5d30e384cc414bf672e07a824498e8ffbc7b66cd1a3"
     },
     {
       "id": "dashy",
@@ -333,7 +333,7 @@
     {
       "id": "directus",
       "name": "Directus",
-      "version": "10.8",
+      "version": "12.6",
       "description": "Open-source data platform with instant REST and GraphQL API for any SQL database",
       "icon": "https://serverkit.ai/imgs/template-icons/directus.ico",
       "categories": [
@@ -342,7 +342,7 @@
         "api",
         "database"
       ],
-      "sha256": "88925b7c9f7ea6e4fc0f735c074bef122f5c6223c85480bad4bc99e56f758d72"
+      "sha256": "a8b46568b963c8f69bf77265002e2cc84dd4ed1cc6f3733e6ff840b991afb920"
     },
     {
       "id": "dockge",
@@ -433,7 +433,7 @@
     {
       "id": "drone",
       "name": "Drone CI",
-      "version": "2.22",
+      "version": "2.28",
       "description": "Container-native continuous integration platform with simple pipeline configuration",
       "icon": "https://serverkit.ai/imgs/template-icons/drone.svg",
       "categories": [
@@ -441,7 +441,7 @@
         "ci-cd",
         "docker"
       ],
-      "sha256": "0a6305f21c9cf9d0cc158bea043942dcb0a2575f9461c1f7201128ff1d0ccbab"
+      "sha256": "68ece645a034adc255bbdf2c75edc28076559fbde097c4fbd91ed9ca1e2e3d4a"
     },
     {
       "id": "drupal",
@@ -532,7 +532,7 @@
     {
       "id": "filebrowser",
       "name": "File Browser",
-      "version": "2.27",
+      "version": "2.63",
       "description": "Web-based file manager with upload, download, and file sharing features",
       "icon": "https://serverkit.ai/imgs/template-icons/filebrowser.svg",
       "categories": [
@@ -540,7 +540,7 @@
         "files",
         "management"
       ],
-      "sha256": "4e0997efe8d816b574fa9177f90b236209fee46e225fb592c32126a081b1daa2"
+      "sha256": "fa61f73a57b7703765fd0deccf1f4afe45ff077e0116098aa877d2c390fd924d"
     },
     {
       "id": "filestash",
@@ -646,14 +646,14 @@
     {
       "id": "garage",
       "name": "Garage",
-      "version": "2.1.0",
+      "version": "2.5.0",
       "description": "Lightweight S3-compatible object storage. Give each app its own bucket and a key that can only reach it.",
       "icon": "https://serverkit.ai/imgs/template-icons/garage.svg",
       "categories": [
         "storage",
         "s3"
       ],
-      "sha256": "9d504a818524f82ddbbcf9c5c646da4b9b1fa62129d9309c3c4a82c22ab01ae2"
+      "sha256": "d984d6c6f52b0ee1898f86851ee61e7ea02d85c2c66ba4a69119dbf06b4553a1"
     },
     {
       "id": "gatus",
@@ -678,7 +678,7 @@
         "blog",
         "publishing"
       ],
-      "sha256": "ec0fdb22492b32d6cdd8f1a64876f29f6ca83b1be57d3f59c2652d36881a1b0d"
+      "sha256": "7a1ff54a3d29d26d3bd0759815e88320cef25e59da2352eb38fa81a5dcd175b7"
     },
     {
       "id": "ghostfolio",
@@ -791,12 +791,12 @@
         "notifications",
         "messaging"
       ],
-      "sha256": "01ba5b8ca28c3b2046313296137d11dc29400af5d70af17de56b9bd2a6b7df1d"
+      "sha256": "605c8800754970aee33a1066f37eeed40d9c47ea126abac962fdfdfaa4498f6e"
     },
     {
       "id": "grafana",
       "name": "Grafana",
-      "version": "10.2",
+      "version": "13.3",
       "description": "Open-source analytics and interactive visualization platform for metrics, logs, and traces",
       "icon": "https://serverkit.ai/imgs/template-icons/grafana.svg",
       "categories": [
@@ -804,7 +804,7 @@
         "analytics",
         "visualization"
       ],
-      "sha256": "2c14a5b939282d529ae60eaf4258d794871ad5292b4d1ad267fc2660f1429fea"
+      "sha256": "3affc936fa7aa956539f1d1998d0ac3c4030412e7b377c7d334f21ae910d7a9a"
     },
     {
       "id": "grav",
@@ -920,7 +920,7 @@
     {
       "id": "immich",
       "name": "Immich",
-      "version": "1.91",
+      "version": "3.4",
       "description": "High-performance self-hosted photo and video backup solution with mobile apps",
       "icon": "https://serverkit.ai/imgs/template-icons/immich.svg",
       "categories": [
@@ -928,7 +928,7 @@
         "photos",
         "backup"
       ],
-      "sha256": "126f0e0dc6f5a66a96aa0e853133c78ad46a48396aae52e1097b795057cb9e4e"
+      "sha256": "9d3509cdfbefd2c3bb31f8e15c7571679a6ce5b9a0b0fa9e1fcd1282f3988d21"
     },
     {
       "id": "influxdb",
@@ -957,7 +957,7 @@
     {
       "id": "jaeger",
       "name": "Jaeger",
-      "version": "1.52",
+      "version": "2.23",
       "description": "Open-source distributed tracing system for monitoring and troubleshooting microservices",
       "icon": "https://serverkit.ai/imgs/template-icons/jaeger.png",
       "categories": [
@@ -965,7 +965,7 @@
         "tracing",
         "observability"
       ],
-      "sha256": "43e7ce0b42a2b1cb6282a9ca058cb69c947a04705e9f876773a3aea033e17748"
+      "sha256": "faa265e5c6d470e722f5ef01fa07daefdad3ef6f98f1a25e8a5cd1a15d2d261b"
     },
     {
       "id": "jellyfin",
@@ -1064,7 +1064,7 @@
         "productivity",
         "bookmarks"
       ],
-      "sha256": "5c5eeabb2624fa44fa14e824e0d17e773a632f5d3329a54ba84318570ceb7f30"
+      "sha256": "1d2e8fe4a52e0577a824a43341f0f94bfc8deaa5b7675907d8d16312b6475845"
     },
     {
       "id": "kavita",
@@ -1177,7 +1177,7 @@
         "llm",
         "chat"
       ],
-      "sha256": "c6bb474356120fd7584f06fd265a5bda706a865859f10addf1aca4bd82071f04"
+      "sha256": "a247784bd9219af2d10192309da721c3e344854e3beab3fe003cc255e9e6580e"
     },
     {
       "id": "librespeed",
@@ -1317,7 +1317,7 @@
     {
       "id": "matrix-synapse",
       "name": "Matrix Synapse",
-      "version": "1.98",
+      "version": "1.165",
       "description": "Decentralized communication server for secure, federated messaging",
       "icon": "https://serverkit.ai/imgs/template-icons/matrix-synapse.svg",
       "categories": [
@@ -1325,7 +1325,7 @@
         "chat",
         "federation"
       ],
-      "sha256": "f1159123caa966f1dda4364878fad9f70a6ad8777eefc1552922e9054deee45e"
+      "sha256": "ced28118c8adc296098f3cb7a6edf2f46daea13bde5c2fe533272f517a60faa0"
     },
     {
       "id": "mattermost",
@@ -1374,7 +1374,7 @@
         "search",
         "database"
       ],
-      "sha256": "d3a437733513acf918a1210bf808de45afd226f683b08074767e78885952cbf9"
+      "sha256": "ece4ad4cd6a518e85ea2bebc6ef4860b31f7abd17982989aedfc5b20f18a0c69"
     },
     {
       "id": "memos",
@@ -1399,7 +1399,7 @@
         "business",
         "productivity"
       ],
-      "sha256": "9e30793c190ef27cd931c71812349bcc717ecfb26c4810353ca8dac2eb4e8c7a"
+      "sha256": "9e134dee4a3f2f99c4cbcdd1cec83d7d2f34783e9dafe4ac340ab3343d43ec9b"
     },
     {
       "id": "metube",
@@ -1434,7 +1434,7 @@
         "news",
         "rss"
       ],
-      "sha256": "ca766795426bc35d933c636a6ba29fc81d8208e901c4200c72abe3188be6528f"
+      "sha256": "02b549bf2c9f5ab28c78ce1e5acd3267ab787afff8624e0a26f8fcbe06a57428"
     },
     {
       "id": "minio",
@@ -1527,7 +1527,7 @@
     {
       "id": "navidrome",
       "name": "Navidrome",
-      "version": "0.50",
+      "version": "0.64",
       "description": "Modern music server and streamer compatible with Subsonic/Airsonic",
       "icon": "https://serverkit.ai/imgs/template-icons/navidrome.png",
       "categories": [
@@ -1535,7 +1535,7 @@
         "music",
         "streaming"
       ],
-      "sha256": "290f91e2bd4aac88f05c6b1de813ea30b75559c68074212cd9edddef8ae17f66"
+      "sha256": "94e1e79696a7b1a09bffc68196e413c8910bce8e36a613e12f7d6c653b405162"
     },
     {
       "id": "netbox",
@@ -1552,7 +1552,7 @@
     {
       "id": "netdata",
       "name": "Netdata",
-      "version": "1.44",
+      "version": "2.12",
       "description": "Real-time performance and health monitoring for systems and applications",
       "icon": "https://serverkit.ai/imgs/template-icons/netdata.ico",
       "categories": [
@@ -1560,12 +1560,12 @@
         "metrics",
         "realtime"
       ],
-      "sha256": "413ea649807c642f26483aa4aa7c73190c07b8c05e765b7832ca6aeceda9b70f"
+      "sha256": "2a756e6ed7a4f7b7f0549dfc1576b26d53de218c33960e7fc94180217f0f9038"
     },
     {
       "id": "nextcloud",
       "name": "Nextcloud",
-      "version": "28.0",
+      "version": "35.0",
       "description": "Self-hosted productivity platform with file sync and collaboration",
       "icon": "https://serverkit.ai/imgs/template-icons/nextcloud.svg",
       "categories": [
@@ -1573,7 +1573,7 @@
         "collaboration",
         "productivity"
       ],
-      "sha256": "7e71a794abb889c40f63197407ea0b805601280f10690052382e75b60a968e4f"
+      "sha256": "6cde20fddf0ff422304f4b74033b374946a7e48011e6cd506c10dce19dd79621"
     },
     {
       "id": "nginx-proxy-manager",
@@ -1604,7 +1604,7 @@
     {
       "id": "node-app",
       "name": "Node.js Application",
-      "version": "20",
+      "version": "24",
       "description": "Custom Node.js application. Supports Node 18-21. Perfect for Express, Next.js, or any Node.js project.",
       "icon": "https://serverkit.ai/imgs/template-icons/node-app.svg",
       "categories": [
@@ -1612,7 +1612,7 @@
         "api",
         "custom"
       ],
-      "sha256": "3cea355cd9d14c43f5d96e59cf057f2346030b84f3f9b524ca0a0f4f254a8e4d"
+      "sha256": "a27e4cbc37b03a0d64d312fa8b170cd76372bfa508100a2fb26bc3c0b5545fc8"
     },
     {
       "id": "nodebb",
@@ -1630,7 +1630,7 @@
     {
       "id": "nodered",
       "name": "Node-RED",
-      "version": "3.1",
+      "version": "5.0",
       "description": "Flow-based programming tool for wiring together hardware devices and APIs",
       "icon": "https://serverkit.ai/imgs/template-icons/nodered.svg",
       "categories": [
@@ -1638,7 +1638,7 @@
         "automation",
         "iot"
       ],
-      "sha256": "231764355b8ef30f3bbc51fe7033b573b22e84f6a9d1d4cb9973ce3ee7851272"
+      "sha256": "7bdc8fd525df11609934bb8bfc08e68168c157ee13149100127ca17143f1f864"
     },
     {
       "id": "ntfy",
@@ -1799,7 +1799,7 @@
         "headless",
         "typescript"
       ],
-      "sha256": "16bef46389849093cdb0cfa2d7d1ecba3ffaf4cd1c5814a0967b884465a6fd65"
+      "sha256": "44199e0609b191b3a01784395a6df84c9ca66c48772a9948e431f8e2a57e21b5"
     },
     {
       "id": "penpot",
@@ -1828,7 +1828,7 @@
     {
       "id": "pgadmin",
       "name": "pgAdmin 4",
-      "version": "8.2",
+      "version": "9.19",
       "description": "Web-based PostgreSQL administration and development platform",
       "icon": "https://serverkit.ai/imgs/template-icons/pgadmin.ico",
       "categories": [
@@ -1836,12 +1836,12 @@
         "postgresql",
         "management"
       ],
-      "sha256": "1514d7079b8b87df64996ac6bb52e44b6cbffb05219f9284d39337d18202cecd"
+      "sha256": "c187e36c54a0fac697a1a2dc7c5bce72cc373817dec62316361ff364d7ab0b94"
     },
     {
       "id": "photoprism",
       "name": "PhotoPrism",
-      "version": "231128",
+      "version": "261029",
       "description": "AI-powered photo management application with face recognition and auto-tagging",
       "icon": "https://serverkit.ai/imgs/template-icons/photoprism.svg",
       "categories": [
@@ -1849,7 +1849,7 @@
         "photos",
         "ai"
       ],
-      "sha256": "fc772eff921d5fe6d1b0ccae27890394309ecd974ff8472583469425bdbac83b"
+      "sha256": "e6e8034016567ecaf8ab093dfbaea1ddcc821d3bb73faf8c65954b4029d55132"
     },
     {
       "id": "php-app",
@@ -1936,7 +1936,7 @@
         "productivity",
         "project-management"
       ],
-      "sha256": "e7b5bdb09c93b371bcfa92ca3c90433c6f3be5600c1d40e80db1393fa0652afe"
+      "sha256": "ef84f4e4d7ca822d3280e0c96e8b1a0c2e11849059bfa37371bc21e333f4660d"
     },
     {
       "id": "planka",
@@ -1953,7 +1953,7 @@
     {
       "id": "plausible",
       "name": "Plausible Analytics",
-      "version": "2.0",
+      "version": "3.2.1",
       "description": "Privacy-friendly, lightweight alternative to Google Analytics",
       "icon": "https://serverkit.ai/imgs/template-icons/plausible.svg",
       "categories": [
@@ -1961,7 +1961,7 @@
         "privacy",
         "monitoring"
       ],
-      "sha256": "5dff86ff1199dacccee66aa79b2eb4bc52effb8741ed2fb242f294f2ba1169a0"
+      "sha256": "c43a06a96d82dfe7680b3653294f52d8bebd5ea7a49964645ab50f21db788bdf"
     },
     {
       "id": "plex",
@@ -2028,7 +2028,7 @@
     {
       "id": "prometheus",
       "name": "Prometheus",
-      "version": "2.48",
+      "version": "3.13",
       "description": "Open-source monitoring and alerting toolkit designed for reliability and scalability",
       "icon": "https://serverkit.ai/imgs/template-icons/prometheus.svg",
       "categories": [
@@ -2036,7 +2036,7 @@
         "metrics",
         "alerting"
       ],
-      "sha256": "04426454525afe43b004f6de94b6326f7ac73b98c25a5c0c5eeb37a2fd5c6fe5"
+      "sha256": "8b31083f94d9423cd5891699c513b4c67cd32bdc9b56bdeefdfb72020cc12bc7"
     },
     {
       "id": "prompture-hub",
@@ -2106,14 +2106,14 @@
     {
       "id": "rabbitmq",
       "name": "RabbitMQ",
-      "version": "4.1",
+      "version": "4.4",
       "description": "Message broker for background jobs and queues (AMQP), used by Celery, Sidekiq-style workers and most job libraries",
       "icon": "https://serverkit.ai/imgs/template-icons/rabbitmq.svg",
       "categories": [
         "queue",
         "messaging"
       ],
-      "sha256": "e7448cb46d65563879a7db5f5345747ee8026f17e7b3981943b86f25f208327d"
+      "sha256": "01c8dde685724224dae08e44c499cf06f242d18514eb3ea2964f8c9feb92fd4f"
     },
     {
       "id": "radarr",
@@ -2167,7 +2167,7 @@
     {
       "id": "registry",
       "name": "Docker Registry",
-      "version": "2.8",
+      "version": "3.1",
       "description": "Private Docker container image registry for storing and distributing container images",
       "icon": "https://serverkit.ai/imgs/template-icons/registry.png",
       "categories": [
@@ -2175,12 +2175,12 @@
         "docker",
         "registry"
       ],
-      "sha256": "c2971b9248e9a1fabb5ac475eb9b18fd663b3696be81d41fa41e13f9a6724ed5"
+      "sha256": "ad938303848744a9ed61fbe7a10dc8ca2ed64a6e2a802f4ecddf11707521a462"
     },
     {
       "id": "rocketchat",
       "name": "Rocket.Chat",
-      "version": "6.5",
+      "version": "8.9",
       "description": "Open-source team communication platform with chat, video, and file sharing",
       "icon": "https://serverkit.ai/imgs/template-icons/rocketchat.svg",
       "categories": [
@@ -2188,7 +2188,7 @@
         "chat",
         "communication"
       ],
-      "sha256": "988ba2144e65e2d6456ecc263b9a320b840cb325fe227db5ef6d01495911111c"
+      "sha256": "575ddcdda765397cea0b911b587811b77ea2b0a97d3f7bbc4f66d12830c475da"
     },
     {
       "id": "roundcube",
@@ -2229,7 +2229,7 @@
     {
       "id": "seafile",
       "name": "Seafile",
-      "version": "11.0",
+      "version": "14.0",
       "description": "Open-source file sync and share platform with built-in collaboration",
       "icon": "https://serverkit.ai/imgs/template-icons/seafile.png",
       "categories": [
@@ -2237,7 +2237,7 @@
         "sync",
         "collaboration"
       ],
-      "sha256": "f4aabe764acae37b14a2ec776463a71076f8268b2c5b6b92a8eead02b80452e7"
+      "sha256": "b2a7f237f4d6d5a35d521ff433ed912b647487e4fed723ef8da90c7b105b4b53"
     },
     {
       "id": "searxng",
@@ -2298,7 +2298,7 @@
         "observability",
         "apm"
       ],
-      "sha256": "49276cc424e3edcdb24004c0047a864e377cc30c5a8dc463fcdbfd233b373fea"
+      "sha256": "e5be1e61193bd0d7f518e1aad57a1936e65f79b7da273783470418c189cbac85"
     },
     {
       "id": "smokeping",
@@ -2377,7 +2377,7 @@
     {
       "id": "strapi",
       "name": "Strapi",
-      "version": "4.15",
+      "version": "5.62",
       "description": "Open-source headless CMS with customizable API and admin panel",
       "icon": "https://serverkit.ai/imgs/template-icons/strapi.svg",
       "categories": [
@@ -2385,12 +2385,12 @@
         "headless",
         "api"
       ],
-      "sha256": "46d89eb3c5f5aedbd0356cdf70b5526845c66ca7eaced65125129957e45ca795"
+      "sha256": "438ed2c92cf4e11b20dfd5ec2fff1fcb7f745bdce697a6bf20ca5bb835c2fb46"
     },
     {
       "id": "syncthing",
       "name": "Syncthing",
-      "version": "1.27",
+      "version": "2.1",
       "description": "Continuous file synchronization for decentralized, peer-to-peer sync",
       "icon": "https://serverkit.ai/imgs/template-icons/syncthing.svg",
       "categories": [
@@ -2398,7 +2398,7 @@
         "sync",
         "backup"
       ],
-      "sha256": "68e9a79001ca76e6c82b8c2fd829bac6eb31375a094d219465f30e65fea7dbaa"
+      "sha256": "395cd952f978d7506f2bee979f5f00aa431ce61c2c7fe6cae1028323cc5e5f1d"
     },
     {
       "id": "tandoor",
@@ -2465,7 +2465,7 @@
     {
       "id": "traefik",
       "name": "Traefik",
-      "version": "3.0",
+      "version": "3.7",
       "description": "Modern HTTP reverse proxy and load balancer with automatic HTTPS",
       "icon": "https://serverkit.ai/imgs/template-icons/traefik.png",
       "categories": [
@@ -2473,7 +2473,7 @@
         "proxy",
         "ssl"
       ],
-      "sha256": "f257b67b07ef7ecaa7f9a35c1603a047f5bed8d77d75cfb4b2cd4f9f5b6c1c32"
+      "sha256": "de24454ef3e14317d69d557f9170c7c51b893a1b27163478e4f43c82c0bc7354"
     },
     {
       "id": "transmission",
@@ -2521,7 +2521,7 @@
         "search",
         "database"
       ],
-      "sha256": "cbc6a93a989baa4745207a2b0b9d6e48370435f50470757dafbd8c6914dfdecb"
+      "sha256": "55d6499a3113330dc5a34b39e27de535f3611e5532afda2d3978d2b61c0aa226"
     },
     {
       "id": "umami",
@@ -2551,7 +2551,7 @@
     {
       "id": "vault",
       "name": "HashiCorp Vault",
-      "version": "1.15",
+      "version": "2.2",
       "description": "Secrets management and data protection platform for securing sensitive data",
       "icon": "https://serverkit.ai/imgs/template-icons/vault.svg",
       "categories": [
@@ -2559,12 +2559,12 @@
         "security",
         "secrets"
       ],
-      "sha256": "5afa0a3cea44252742eabf48ade4e8da1fb9f77a681bdcfd07e3eb5654d44fcd"
+      "sha256": "4a8bc7ff56e93dd24016e1f7df553fb3ad38ec9862ef5b879d5d21c46eac4614"
     },
     {
       "id": "vaultwarden",
       "name": "Vaultwarden",
-      "version": "1.30",
+      "version": "1.37",
       "description": "Lightweight Bitwarden-compatible password manager server",
       "icon": "https://serverkit.ai/imgs/template-icons/vaultwarden.svg",
       "categories": [
@@ -2572,7 +2572,7 @@
         "passwords",
         "privacy"
       ],
-      "sha256": "3ef166506155ef1185dffb47dd09a16756cd746201a8e038d5c9e8d4fc0f4b56"
+      "sha256": "ae87d38612325fe10c21ce750d6a66b4c0d65f145a7c7eea80048b310cd207bb"
     },
     {
       "id": "verdaccio",
@@ -2608,7 +2608,7 @@
         "productivity",
         "tasks"
       ],
-      "sha256": "12e12b7a76cd12f59e5842b83a02970fc6d46c56bc12cb87f8a9e97379c07ded"
+      "sha256": "1d625fb0a19210a8961b5e14002f03fd00ffc057df2c4f68cab8d1b23829b3db"
     },
     {
       "id": "wallabag",
@@ -2687,7 +2687,7 @@
     {
       "id": "wordpress-external-db",
       "name": "WordPress (External Database)",
-      "version": "7.1.3",
+      "version": "7.1.4",
       "description": "WordPress CMS connecting to an existing external MySQL database. Use this for dev/prod setups sharing the same database with different table prefixes.",
       "icon": "https://serverkit.ai/imgs/template-icons/wordpress-external-db.png",
       "categories": [
@@ -2696,12 +2696,12 @@
         "website",
         "development"
       ],
-      "sha256": "4ce34f5ae619b97c314aac6fa89c0ed1c753e7973a21dea2fbaa6599d0837bde"
+      "sha256": "22bfc425f3586f3f252e877a3df86c8e3f11f80b1fbe406b2c83ce8851fc8f87"
     },
     {
       "id": "wordpress",
       "name": "WordPress",
-      "version": "7.1.3",
+      "version": "7.1.4",
       "description": "World's most popular content management system for blogs and websites",
       "icon": "https://serverkit.ai/imgs/template-icons/wordpress.png",
       "categories": [
@@ -2709,12 +2709,12 @@
         "blog",
         "website"
       ],
-      "sha256": "a35a13a9554cb6a40a3248d88a05315101de73ea5a6d5aec1071ae4c42315c7e"
+      "sha256": "08c127989977eb41f84c47663250cb6bfb4dc27ac85b4015a188c30eec22ff1f"
     },
     {
       "id": "zigbee2mqtt",
       "name": "Zigbee2MQTT",
-      "version": "1.35",
+      "version": "2.14",
       "description": "Bridge Zigbee devices to MQTT without proprietary bridges or gateways",
       "icon": "https://serverkit.ai/imgs/template-icons/zigbee2mqtt.png",
       "categories": [
@@ -2722,7 +2722,7 @@
         "iot",
         "zigbee"
       ],
-      "sha256": "d96844fe8b7b718f048f994b89f7fe8724bb260f0beca53a78e92a046b2f7877"
+      "sha256": "8b62bde133a02d21f1cf5b40af71ded242a5e3ca3b6b6d558c8b6f1a126fd6fa"
     }
   ]
 }
