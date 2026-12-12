@@ -333,7 +333,7 @@ def main() -> int:
     parser.add_argument("--manifests", action="store_true", help="verify every referenced image exists")
     parser.add_argument("--up", type=int, default=0, metavar="N", help="bring N templates up (daily rotation)")
     parser.add_argument("--seed", help="rotation seed (default: today's date)")
-    parser.add_argument("--keep-images", action="store_true", help="do not remove pulled images after --up")
+    parser.add_argument("--keep-images", action="store_true", help="on CI, do not prune images after --up (never pruned off CI)")
     args = parser.parse_args()
 
     if args.ids:
@@ -402,7 +402,9 @@ def main() -> int:
                     report.ok(tid, "up", bring_up(workdir, f"skci-{tid}"[:60], template, values))
                 except Exception as exc:  # noqa: BLE001
                     report.fail(tid, "up", str(exc))
-                if not args.keep_images:
+                # A runner's disk is small and throwaway. On a workstation this
+                # prune deletes every image no container uses, not only ours.
+                if os.environ.get("CI") and not args.keep_images:
                     sh(["docker", "image", "prune", "-af"], check=False, timeout=300)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
