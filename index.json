@@ -133,7 +133,7 @@
     {
       "id": "authentik",
       "name": "Authentik",
-      "version": "1.0",
+      "version": "2026.11",
       "description": "Open-source identity provider for single sign-on with OIDC, SAML, and LDAP.",
       "icon": "https://serverkit.ai/imgs/template-icons/authentik.svg",
       "categories": [
@@ -141,7 +141,7 @@
         "identity",
         "sso"
       ],
-      "sha256": "dd091686d488fd1f77cc1b3d0653964b11513e1802fdc734383c5b6f0f296fb1"
+      "sha256": "4a72cdce2d9cde7edf049e22419be87e00143b1b16b7c0c97c9f45d36ae69779"
     },
     {
       "id": "backrest",
@@ -206,7 +206,7 @@
     {
       "id": "bookstack",
       "name": "BookStack",
-      "version": "23.12",
+      "version": "26.12",
       "description": "Simple, self-hosted platform for organizing and storing information",
       "icon": "https://serverkit.ai/imgs/template-icons/bookstack.png",
       "categories": [
@@ -214,7 +214,7 @@
         "wiki",
         "documentation"
       ],
-      "sha256": "e1dd3790545e2712de84434e73441ed5f38caf6032f3888f5bcea9198e95c5e2"
+      "sha256": "02a3035bd4f0a024295f68ec7a2962422290d222941c717cd33c4c8badd28b33"
     },
     {
       "id": "caddy",
@@ -708,7 +708,7 @@
     {
       "id": "gitlab-runner",
       "name": "GitLab Runner",
-      "version": "16.6",
+      "version": "19.6",
       "description": "Application that works with GitLab CI/CD to run jobs in a pipeline",
       "icon": "https://serverkit.ai/imgs/template-icons/gitlab-runner.png",
       "categories": [
@@ -716,7 +716,7 @@
         "ci-cd",
         "gitlab"
       ],
-      "sha256": "1b395d06b0e59d2901b75e363ed06b38af83008e803b4937567858ee6ad6cf09"
+      "sha256": "7d82e023faef864dacdaac781f3dbc7891b3100acb7c8a32e18f733020bc4a57"
     },
     {
       "id": "gitlab",
@@ -1330,7 +1330,7 @@
     {
       "id": "mattermost",
       "name": "Mattermost",
-      "version": "9.2",
+      "version": "12.2",
       "description": "Open-source Slack alternative for secure team collaboration and messaging",
       "icon": "https://serverkit.ai/imgs/template-icons/mattermost.png",
       "categories": [
@@ -1338,7 +1338,7 @@
         "chat",
         "communication"
       ],
-      "sha256": "f0b1e6f88b4f9482ea14894b2c004dbeb4f29b8669cc5c03df329097ee6edb9a"
+      "sha256": "affe6c4291599500e5c89b0aea71d1c8e27defdca26f83ab254f85fa7c8e6b3f"
     },
     {
       "id": "mealie",
@@ -1730,7 +1730,7 @@
     {
       "id": "outline",
       "name": "Outline",
-      "version": "0.74",
+      "version": "1.13",
       "description": "Beautiful, real-time collaborative team wiki and knowledge base",
       "icon": "https://serverkit.ai/imgs/template-icons/outline.svg",
       "categories": [
@@ -1738,7 +1738,7 @@
         "wiki",
         "collaboration"
       ],
-      "sha256": "8867bfdfa5b3ab5eb703c91855c2ddb1faad2416c8aa7d80e7499209d10c0810"
+      "sha256": "b0afb921245310adac21d3391593d81efd57d2c069f7887ace82777460e79e85"
     },
     {
       "id": "overseerr",
@@ -2649,7 +2649,7 @@
     {
       "id": "wg-easy",
       "name": "WG-Easy",
-      "version": "1.0",
+      "version": "15",
       "description": "The easiest way to run WireGuard VPN with a web admin UI.",
       "icon": "https://serverkit.ai/imgs/template-icons/wg-easy.svg",
       "categories": [
@@ -2657,7 +2657,7 @@
         "vpn",
         "security"
       ],
-      "sha256": "405cfd385f89247b609a30239cff38a76cc7d55a2e8d7a8224fb06fa1f851d2f"
+      "sha256": "400df9bbd328e01cfed211a29e0b725be3b75d3d1789f96d6433aad0c4f3192b"
     },
     {
       "id": "wikijs",
