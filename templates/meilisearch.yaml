@@ -33,7 +33,7 @@ requirements:
 compose:
   services:
     meilisearch:
-      image: getmeili/meilisearch:v1.12
+      image: getmeili/meilisearch:v1.56
       container_name: ${APP_NAME}
       restart: unless-stopped
       ports:
