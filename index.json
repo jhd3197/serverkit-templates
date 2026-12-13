@@ -1,7 +1,7 @@
 {
   "name": "serverkit-official",
   "schema_version": 1,
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "count": 218,
   "templates": [
     {
@@ -2113,7 +2113,7 @@
         "queue",
         "messaging"
       ],
-      "sha256": "01c8dde685724224dae08e44c499cf06f242d18514eb3ea2964f8c9feb92fd4f"
+      "sha256": "7299c748da7ee7fc15f14d32a76e6c1c207641c5cca0d1aeeb0a42ecc5592edb"
     },
     {
       "id": "radarr",
