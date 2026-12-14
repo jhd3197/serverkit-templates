@@ -2696,7 +2696,7 @@
         "website",
         "development"
       ],
-      "sha256": "22bfc425f3586f3f252e877a3df86c8e3f11f80b1fbe406b2c83ce8851fc8f87"
+      "sha256": "535d3b7e651999c85936f4ae71e65bf31d2f3ef72156d9715f45c78ce2cebe95"
     },
     {
       "id": "wordpress",
@@ -2709,7 +2709,7 @@
         "blog",
         "website"
       ],
-      "sha256": "08c127989977eb41f84c47663250cb6bfb4dc27ac85b4015a188c30eec22ff1f"
+      "sha256": "87faaa75095fecaa24249f581b4ef8553b6b01f2368bc0838fe2af262f12632b"
     },
     {
       "id": "zigbee2mqtt",
