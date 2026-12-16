@@ -25,27 +25,41 @@ jobs:
     name: index and files agree
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - run: python3 -m pip install pyyaml jsonschema
       - run: python3 scripts/validate.py
+      - name: Verify generated index and recipe revisions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            python3 scripts/generate_index.py --check --base "$BASE_SHA"
+          else
+            python3 scripts/generate_index.py --check
+          fi
+      - run: python3 scripts/generate_readme.py --check
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
   certify:
     name: panel catalog certification
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: registry
       # The panel's test module certifies whatever SERVERKIT_TEMPLATES_DIR
       # points at, with the index beside it; here that is this registry.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: jhd3197/ServerKit
           ref: dev
           path: panel
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: pip
@@ -54,11 +68,13 @@ jobs:
         working-directory: panel/backend
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pytest
-      - name: WordPress runtime protections and core parity
+          pip install -r requirements.txt pytest jsonschema
+      - name: Shared engines, resource requirements and WordPress parity
         env:
           SERVERKIT_CORE_TEMPLATES_DIR: ${{ github.workspace }}/panel/backend/templates
-        run: python registry/scripts/test_wordpress.py
+        run: |
+          python registry/scripts/test_catalog.py
+          python registry/scripts/test_wordpress.py
       - name: Certify this registry with the panel's rules
         working-directory: panel/backend
         env:
@@ -73,10 +89,10 @@ jobs:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install pyyaml
@@ -88,7 +104,9 @@ jobs:
         run: echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
       - name: Changed templates (pull request)
         if: github.event_name == 'pull_request'
-        run: python3 scripts/compose_check.py --changed "origin/${{ github.base_ref }}" --manifests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/compose_check.py --changed "$BASE_SHA" --manifests
       - name: Every template (push to main)
         if: github.event_name == 'push'
         run: python3 scripts/compose_check.py

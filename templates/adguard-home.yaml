@@ -1,6 +1,7 @@
 id: adguard-home
 name: AdGuard Home
 version: "1.0"
+revision: 2
 description: Network-wide ad and tracker blocking DNS server with parental controls and per-client settings
 icon: https://serverkit.ai/imgs/template-icons/adguard-home.svg
 website: https://adguard.com/en/adguard-home/overview.html
@@ -9,6 +10,13 @@ categories:
   - networking
   - security
   - dns
+
+endpoint:
+  service: adguard
+  protocol: http
+  port_var: HTTP_PORT
+  path: /
+  timeout: 120
 
 variables:
   - name: HTTP_PORT

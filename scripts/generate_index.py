@@ -17,6 +17,7 @@ needs to parse the YAML.
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -37,7 +38,33 @@ REPO_NAME = "serverkit-official"
 # renders the catalog straight from the index and only downloads the full YAML
 # when someone opens or installs a template, so everything the card needs must
 # be here — but nothing more, to keep the index small.
-CARD_FIELDS = ("name", "version", "description", "icon", "categories", "featured")
+CARD_FIELDS = ("name", "version", "description", "icon", "categories", "featured",
+               "installable", "unavailable_reason", "manual_upgrade_from")
+
+
+def engine_metadata(doc: dict) -> dict:
+    """Match TemplateService.engine_metadata. The panel independently checks this in CI."""
+    engine = doc["engine"]
+    if not isinstance(engine, dict):
+        raise ValueError(f"{doc['id']}: invalid engine definition")
+    versions = engine.get("versions")
+    if not isinstance(versions, list) or not versions:
+        versions = [doc["version"]] if doc.get("version") else []
+    return {
+        "family": engine.get("family"),
+        "protocol": engine.get("protocol") or "none",
+        "default_port": engine.get("default_port"),
+        "admin_user": engine.get("admin_user"),
+        "admin_password_var": engine.get("admin_password_var"),
+        "database_var": engine.get("database_var"),
+        "port_var": engine.get("port_var") or "PORT",
+        "bind_var": engine.get("bind_var") or "BIND_ADDRESS",
+        "unit": engine.get("unit"),
+        "client": engine.get("client"),
+        "data_path": engine.get("data_path"),
+        "supports_extensions": engine.get("extensions") is True,
+        "versions": [str(v) for v in versions],
+    }
 
 
 def _sha256(path: Path) -> str:
@@ -60,17 +87,13 @@ def build_index() -> dict:
             if value is not None:
                 entry[field] = value
 
-        # `revision` is the template's OWN revision, distinct from `version`
-        # (which is the upstream application's version, e.g. Uptime Kuma 1.23).
-        # Emitted only when a template declares it. Reserved: today's panel
-        # compares `version` for update detection, so a template fix cannot yet
-        # be shipped without also implying an app upgrade. See README.
-        if doc.get("revision") is not None:
-            entry["revision"] = doc["revision"]
+        # Older YAML has an implicit first recipe revision.
+        entry["kind"] = doc.get("kind", "compose")
+        entry["revision"] = doc.get("revision", 1)
+        if "engine" in doc:
+            entry["engine"] = engine_metadata(doc)
 
-        # Integrity of the artifact the panel will fetch from templates/<id>.yaml.
-        # Not yet verified panel-side; published so verification can be turned on
-        # without a reindex, and so a diff shows exactly which templates changed.
+        # Hash the exact bytes the panel downloads.
         entry["sha256"] = _sha256(path)
         entries.append(entry)
 
@@ -89,10 +112,24 @@ def _comparable(index: dict) -> str:
     return json.dumps({k: v for k, v in index.items() if k != "updated"}, sort_keys=True)
 
 
+def check_revisions(previous: dict, current: dict) -> list[str]:
+    """Prevent a republished recipe from borrowing its predecessor's revision."""
+    old = {entry["id"]: entry for entry in previous["templates"]}
+    failures = []
+    for entry in current["templates"]:
+        prior = old.get(entry["id"])
+        if prior:
+            minimum = prior.get("revision", 1) + int(prior.get("sha256") != entry["sha256"])
+            if entry["revision"] < minimum:
+                failures.append(f"{entry['id']} requires revision >= {minimum}")
+    return failures
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
                         help="verify index.json matches templates/ without writing")
+    parser.add_argument("--base", help="also compare revisions with this git ref when checking")
     args = parser.parse_args()
 
     fresh = build_index()
@@ -105,10 +142,17 @@ def main() -> int:
         if _comparable(current) != _comparable(fresh):
             print("index.json is stale — run: python3 scripts/generate_index.py")
             return 1
+        if args.base:
+            old = json.loads(subprocess.check_output(
+                ["git", "show", f"{args.base}:index.json"], cwd=ROOT))
+            failures = check_revisions(old, fresh)
+            if failures:
+                print("\n".join(failures))
+                return 1
         print(f"index.json is up to date ({fresh['count']} templates)")
         return 0
 
-    INDEX.write_text(json.dumps(fresh, indent=2) + "\n", encoding="utf-8")
+    INDEX.write_text(json.dumps(fresh, indent=2) + "\n", encoding="utf-8", newline="\r\n")
     print(f"wrote {INDEX.relative_to(ROOT)} ({fresh['count']} templates)")
     return 0
 

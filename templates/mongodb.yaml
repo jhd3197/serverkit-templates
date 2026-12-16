@@ -1,55 +1,83 @@
 id: mongodb
 name: MongoDB
-version: "1.0"
-description: Popular document database for modern applications — flexible JSON-like storage with powerful queries
+version: "7.0"
+revision: 2
+manual_upgrade_from: ["1.0"]
+description: Document store with flexible schemas, aggregation pipelines and change streams
 icon: https://serverkit.ai/imgs/template-icons/mongodb.svg
-website: https://www.mongodb.com
-documentation: https://www.mongodb.com/docs/
 categories:
   - database
-  - development
+  - nosql
+website: https://www.mongodb.com
+documentation: https://www.mongodb.com/docs/manual/
+
+engine:
+  family: Document
+  protocol: mongodb
+  default_port: 27017
+  admin_user: root
+  admin_password_var: DB_PASSWORD
+  database_var: DB_NAME
+  port_var: PORT
+  bind_var: BIND_ADDRESS
+  unit: collections
+  client: mongosh
+  data_path: /data/db
+  version_var: IMAGE_TAG
+  versions:
+    - "7.0"
+    - "6.0"
 
 variables:
-  - name: DB_PORT
-    description: Port MongoDB listens on (auto-assigned)
+  - name: IMAGE_TAG
+    type: string
+    default: "7.0"
+    hidden: true
+    description: Image tag; constrained to engine.versions by the installer
+  - name: PORT
     type: port
     default: "27017"
+    hidden: false
+    description: Host port to publish MongoDB on
+  - name: BIND_ADDRESS
+    type: string
+    default: 127.0.0.1
     hidden: true
-  - name: MONGO_USER
-    description: Root user name
-    default: "root"
-  - name: MONGO_PASSWORD
-    description: Root password
+    description: Address the port binds to. 127.0.0.1 keeps the engine private.
+  - name: DB_PASSWORD
     type: password
-    generate: password
-
-ports:
-  - port: "${DB_PORT}"
-    protocol: tcp
-    description: MongoDB
-
-requirements:
-  memory: 1GB
-  storage: 5GB
+    length: 28
+    description: Password for the MongoDB root user
+  - name: DB_NAME
+    type: string
+    default: app
+    description: Initial database to create
 
 compose:
   services:
-    mongodb:
-      image: mongo:8
+    app:
+      image: mongo:${IMAGE_TAG}
       container_name: ${APP_NAME}
       restart: unless-stopped
       ports:
-        - "${DB_PORT}:27017"
+        - "${BIND_ADDRESS}:${PORT}:27017"
       environment:
-        MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
-        MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+        # BOTH of these must be present. With only one set, the entrypoint
+        # starts mongod with authentication DISABLED.
+        MONGO_INITDB_ROOT_USERNAME: root
+        MONGO_INITDB_ROOT_PASSWORD: "${DB_PASSWORD}"
+        MONGO_INITDB_DATABASE: "${DB_NAME}"
       volumes:
         - mongodb-data:/data/db
+
   volumes:
     mongodb-data:
 
-post_install: |
-  MongoDB 8 is running on port ${DB_PORT}
+ports:
+  - port: "${PORT}"
+    protocol: mongodb
+    description: MongoDB wire protocol
 
-  - Connect: mongodb://${MONGO_USER}:<password>@your-server:${DB_PORT}/
-  - Pair it with Mongo Express (template) for a web admin UI.
+requirements:
+  memory: 1GB
+  storage: 10GB

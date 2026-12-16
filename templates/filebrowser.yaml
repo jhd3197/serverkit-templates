@@ -1,6 +1,7 @@
 id: filebrowser
 name: File Browser
 version: "2.63"
+revision: 2
 description: Web-based file manager with upload, download, and file sharing features
 icon: https://serverkit.ai/imgs/template-icons/filebrowser.svg
 website: https://filebrowser.org
@@ -30,6 +31,10 @@ volumes:
   - name: database
     path: /database
     description: File Browser database
+
+requirements:
+  memory: 256MB
+  storage: 2GB
 
 compose:
   services:

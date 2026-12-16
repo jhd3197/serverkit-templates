@@ -1,6 +1,8 @@
 id: rocketchat
 name: Rocket.Chat
 version: "8.9"
+revision: 2
+one_shot_services: [mongo-init-replica]
 description: Open-source team communication platform with chat, video, and file sharing
 icon: https://serverkit.ai/imgs/template-icons/rocketchat.svg
 website: https://rocket.chat
@@ -30,6 +32,10 @@ volumes:
   - name: uploads
     path: /app/uploads
     description: Uploaded files
+
+requirements:
+  memory: 2GB
+  storage: 5GB
 
 compose:
   services:

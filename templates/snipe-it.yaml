@@ -1,6 +1,8 @@
 id: snipe-it
 name: Snipe-IT
-version: "1.0"
+version: "8.8.6"
+revision: 2
+manual_upgrade_from: ["1.0"]
 description: IT asset management for tracking hardware, licenses, accessories, and consumables across your organization
 icon: https://serverkit.ai/imgs/template-icons/snipe-it.png
 website: https://snipeitapp.com
@@ -9,11 +11,27 @@ categories:
   - business
   - management
 
+endpoint:
+  service: snipe-it
+  protocol: http
+  port_var: HTTP_PORT
+  path: /
+  timeout: 120
+
 variables:
   - name: HTTP_PORT
     description: Port for the Snipe-IT web UI (auto-assigned)
     type: port
     default: "8098"
+    hidden: true
+  - name: APP_URL
+    description: Public Snipe-IT URL, including scheme and any nonstandard port
+    required: true
+    default: "http://localhost:8098"
+  - name: APP_KEY
+    description: Persistent application encryption key
+    type: password
+    length: 32
     hidden: true
   - name: DB_PASSWORD
     description: MariaDB password
@@ -33,28 +51,31 @@ requirements:
 compose:
   services:
     snipe-it:
-      image: lscr.io/linuxserver/snipe-it:latest
+      image: snipe/snipe-it:v8.8.6
       container_name: ${APP_NAME}
       restart: unless-stopped
       ports:
         - "${HTTP_PORT}:80"
       environment:
-        PUID: "1000"
-        PGID: "1000"
-        TZ: "Etc/UTC"
-        APP_URL: "http://localhost:${HTTP_PORT}"
-        MYSQL_PORT_3306_TCP_ADDR: db
-        MYSQL_PORT_3306_TCP_PORT: "3306"
-        MYSQL_DATABASE: snipeit
-        MYSQL_USER: snipeit
-        MYSQL_PASSWORD: ${DB_PASSWORD}
+        APP_ENV: production
+        APP_DEBUG: "false"
+        APP_KEY: "${APP_KEY}"
+        APP_URL: "${APP_URL}"
+        APP_TIMEZONE: UTC
+        DB_CONNECTION: mariadb
+        DB_HOST: db
+        DB_PORT: "3306"
+        DB_DATABASE: snipeit
+        DB_USERNAME: snipeit
+        DB_PASSWORD: "${DB_PASSWORD}"
       volumes:
-        - snipeit-config:/config
+        - snipeit-storage:/var/lib/snipeit
       depends_on:
-        - db
+        db:
+          condition: service_healthy
 
     db:
-      image: mariadb:11
+      image: mariadb:11.4
       container_name: ${APP_NAME}-db
       restart: unless-stopped
       environment:
@@ -64,11 +85,16 @@ compose:
         MARIADB_RANDOM_ROOT_PASSWORD: "yes"
       volumes:
         - snipeit-db:/var/lib/mysql
+      healthcheck:
+        test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+        interval: 5s
+        timeout: 5s
+        retries: 15
   volumes:
-    snipeit-config:
+    snipeit-storage:
     snipeit-db:
 
 post_install: |
-  Snipe-IT is running at http://your-server:${HTTP_PORT}
+  Open Snipe-IT using the public URL configured during installation.
 
   - The pre-flight setup wizard runs on first load and creates the admin user.

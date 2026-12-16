@@ -1,6 +1,8 @@
 id: gitlab-runner
 name: GitLab Runner
 version: "19.6"
+revision: 2
+manual_upgrade_from: ["16.6"]
 description: Application that works with GitLab CI/CD to run jobs in a pipeline
 icon: https://serverkit.ai/imgs/template-icons/gitlab-runner.png
 website: https://docs.gitlab.com/runner/
@@ -33,6 +35,10 @@ volumes:
   - name: docker
     path: /var/run/docker.sock
     description: Docker socket
+
+requirements:
+  memory: 1GB
+  storage: 10GB
 
 compose:
   services:

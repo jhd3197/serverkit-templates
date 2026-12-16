@@ -1,6 +1,8 @@
 id: outline
 name: Outline
 version: "1.13"
+revision: 2
+manual_upgrade_from: ["0.74"]
 description: Beautiful, real-time collaborative team wiki and knowledge base
 icon: https://serverkit.ai/imgs/template-icons/outline.svg
 website: https://www.getoutline.com
@@ -45,6 +47,10 @@ volumes:
   - name: data
     path: /var/lib/outline/data
     description: Outline data
+
+requirements:
+  memory: 1GB
+  storage: 2GB
 
 compose:
   services:

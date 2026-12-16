@@ -1,6 +1,7 @@
 id: strapi
 name: Strapi
 version: "5.62"
+revision: 2
 description: Open-source headless CMS with customizable API and admin panel
 icon: https://serverkit.ai/imgs/template-icons/strapi.svg
 website: https://strapi.io
@@ -49,6 +50,10 @@ volumes:
   - name: db
     path: /var/lib/postgresql/data
     description: PostgreSQL data
+
+requirements:
+  memory: 2GB
+  storage: 4GB
 
 compose:
   services:

@@ -1,6 +1,8 @@
 id: authentik
 name: Authentik
 version: "2026.11"
+revision: 2
+manual_upgrade_from: ["1.0"]
 description: Open-source identity provider for single sign-on with OIDC, SAML, and LDAP.
 icon: https://serverkit.ai/imgs/template-icons/authentik.svg
 website: https://goauthentik.io

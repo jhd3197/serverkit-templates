@@ -1,6 +1,8 @@
 id: wg-easy
 name: WG-Easy
 version: "15"
+revision: 2
+manual_upgrade_from: ["1.0"]
 description: The easiest way to run WireGuard VPN with a web admin UI.
 icon: https://serverkit.ai/imgs/template-icons/wg-easy.svg
 website: https://github.com/wg-easy/wg-easy

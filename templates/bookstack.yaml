@@ -1,6 +1,8 @@
 id: bookstack
 name: BookStack
 version: "26.12"
+revision: 2
+manual_upgrade_from: ["23.12"]
 description: Simple, self-hosted platform for organizing and storing information
 icon: https://serverkit.ai/imgs/template-icons/bookstack.png
 website: https://www.bookstackapp.com
@@ -41,10 +43,14 @@ volumes:
     path: /config
     description: BookStack configuration
 
+requirements:
+  memory: 512MB
+  storage: 2GB
+
 compose:
   services:
     bookstack:
-      image: linuxserver/bookstack:${VERSION:-26.12.20261208}
+      image: linuxserver/bookstack:${VERSION:-26.12.20261215}
       container_name: ${APP_NAME}
       restart: unless-stopped
       # The image will not start without an encryption key. An install made

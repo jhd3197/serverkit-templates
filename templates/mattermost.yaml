@@ -1,6 +1,8 @@
 id: mattermost
 name: Mattermost
 version: "12.2"
+revision: 2
+manual_upgrade_from: ["9.2"]
 description: Open-source Slack alternative for secure team collaboration and messaging
 icon: https://serverkit.ai/imgs/template-icons/mattermost.png
 website: https://mattermost.com
@@ -46,6 +48,10 @@ volumes:
   - name: client-plugins
     path: /mattermost/client/plugins
     description: Mattermost plugin web assets
+
+requirements:
+  memory: 2GB
+  storage: 5GB
 
 compose:
   services:
