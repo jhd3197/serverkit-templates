@@ -2850,8 +2850,8 @@
         "1.0"
       ],
       "kind": "compose",
-      "revision": 2,
-      "sha256": "bfd786c49a0f08bfe8dec8a2c9ae58c4966ddb45d02f72e109048bd54f7c5650"
+      "revision": 3,
+      "sha256": "23f93fc7abb0346dd74fa91eeba58183e001783f08974d045e14cc7c5d213d13"
     },
     {
       "id": "solidping",

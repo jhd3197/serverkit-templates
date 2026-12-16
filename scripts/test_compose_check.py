@@ -20,6 +20,7 @@ class SmokeTests(unittest.TestCase):
     def test_http_targets_use_published_port_and_real_scheme(self):
         for tid, var, path in (("jaeger", "UI_PORT", "/"), ("jenkins", "HTTP_PORT", "/login"),
                                ("adguard-home", "HTTP_PORT", "/"), ("bookstack", "HTTP_PORT", "/"),
+                               ("snipe-it", "HTTP_PORT", "/health"),
                                ("loki", "HTTP_PORT", "/ready"), ("registry", "HTTP_PORT", "/v2/"),
                                ("matrix-synapse", "HTTP_PORT", "/_matrix/client/versions")):
             with self.subTest(template=tid):

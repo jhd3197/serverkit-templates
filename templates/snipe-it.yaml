@@ -1,7 +1,7 @@
 id: snipe-it
 name: Snipe-IT
 version: "8.8.6"
-revision: 2
+revision: 3
 manual_upgrade_from: ["1.0"]
 description: IT asset management for tracking hardware, licenses, accessories, and consumables across your organization
 icon: https://serverkit.ai/imgs/template-icons/snipe-it.png
@@ -15,7 +15,8 @@ endpoint:
   service: snipe-it
   protocol: http
   port_var: HTTP_PORT
-  path: /
+  # The UI validates APP_URL. This loopback endpoint checks DB and storage.
+  path: /health
   timeout: 120
 
 variables:
