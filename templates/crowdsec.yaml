@@ -1,6 +1,7 @@
 id: crowdsec
 name: CrowdSec
 version: "1.8"
+revision: 2
 description: Collaborative security engine for detecting and blocking threats
 icon: https://serverkit.ai/imgs/template-icons/crowdsec.png
 website: https://www.crowdsec.net
@@ -32,6 +33,10 @@ volumes:
   - name: data
     path: /var/lib/crowdsec/data
     description: CrowdSec data
+
+requirements:
+  memory: 512MB
+  storage: 2GB
 
 compose:
   services:

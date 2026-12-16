@@ -1,6 +1,7 @@
 id: pgadmin
 name: pgAdmin 4
 version: "9.19"
+revision: 2
 description: Web-based PostgreSQL administration and development platform
 icon: https://serverkit.ai/imgs/template-icons/pgadmin.ico
 website: https://www.pgadmin.org
@@ -34,6 +35,10 @@ volumes:
   - name: data
     path: /var/lib/pgadmin
     description: pgAdmin data
+
+requirements:
+  memory: 512MB
+  storage: 1GB
 
 compose:
   services:

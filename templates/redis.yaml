@@ -1,50 +1,76 @@
 id: redis
 name: Redis
-version: "1.0"
-description: In-memory data store for caching, queues, sessions, and pub/sub
+version: "7.2"
+revision: 2
+manual_upgrade_from: ["1.0"]
+description: In-memory key-value store used for cache, queues and ephemeral state
 icon: https://serverkit.ai/imgs/template-icons/redis.svg
-website: https://redis.io
-documentation: https://redis.io/docs/
 categories:
   - database
-  - development
+  - cache
+website: https://redis.io
+documentation: https://redis.io/docs/
+
+engine:
+  family: Key-value
+  protocol: redis
+  default_port: 6379
+  admin_user: default
+  admin_password_var: DB_PASSWORD
+  port_var: PORT
+  bind_var: BIND_ADDRESS
+  unit: keys
+  client: redis-cli
+  data_path: /data
+  version_var: IMAGE_TAG
+  versions:
+    - "7.2"
+    - "7.0"
 
 variables:
-  - name: DB_PORT
-    description: Port Redis listens on (auto-assigned)
+  - name: IMAGE_TAG
+    type: string
+    default: "7.2"
+    hidden: true
+    description: Image tag; constrained to engine.versions by the installer
+  - name: PORT
     type: port
     default: "6379"
+    hidden: false
+    description: Host port to publish Redis on
+  - name: BIND_ADDRESS
+    type: string
+    default: 127.0.0.1
     hidden: true
-  - name: REDIS_PASSWORD
-    description: Redis password (requirepass)
+    description: Address the port binds to. 127.0.0.1 keeps the engine private.
+  - name: DB_PASSWORD
     type: password
-    generate: password
+    length: 28
+    description: Password required by AUTH (requirepass)
+
+compose:
+  services:
+    app:
+      image: redis:${IMAGE_TAG}-alpine
+      container_name: ${APP_NAME}
+      restart: unless-stopped
+      ports:
+        - "${BIND_ADDRESS}:${PORT}:6379"
+      # The official Redis image has NO password environment variable
+      # (REDIS_PASSWORD is a Bitnami convention and is ignored here) --
+      # authentication is configured on the server command line.
+      command: redis-server --requirepass "${DB_PASSWORD}" --appendonly yes
+      volumes:
+        - redis-data:/data
+
+  volumes:
+    redis-data:
 
 ports:
-  - port: "${DB_PORT}"
-    protocol: tcp
-    description: Redis
+  - port: "${PORT}"
+    protocol: redis
+    description: RESP protocol
 
 requirements:
   memory: 256MB
   storage: 1GB
-
-compose:
-  services:
-    redis:
-      image: redis:7-alpine
-      container_name: ${APP_NAME}
-      restart: unless-stopped
-      command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
-      ports:
-        - "${DB_PORT}:6379"
-      volumes:
-        - redis-data:/data
-  volumes:
-    redis-data:
-
-post_install: |
-  Redis 7 is running on port ${DB_PORT} (password-protected, AOF persistence on)
-
-  - Connect: redis://:<password>@your-server:${DB_PORT}/0
-  - Pair it with the Redis Commander template for a web admin UI.

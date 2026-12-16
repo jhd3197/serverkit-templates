@@ -1,6 +1,7 @@
 id: umami
 name: Umami
 version: "2.9"
+revision: 2
 description: Simple, fast, privacy-focused alternative to Google Analytics
 icon: https://serverkit.ai/imgs/template-icons/umami.ico
 website: https://umami.is
@@ -29,6 +30,10 @@ ports:
   - port: 3000
     protocol: tcp
     description: Web interface
+
+requirements:
+  memory: 512MB
+  storage: 2GB
 
 compose:
   services:

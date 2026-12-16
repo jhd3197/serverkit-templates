@@ -40,7 +40,8 @@ ICON_RE = re.compile(r'^(https://|data:image/)')
 
 KNOWN_TOP = {'name', 'schema_version', 'updated', 'count', 'templates'}
 KNOWN_ENTRY = {'id', 'name', 'version', 'revision', 'description', 'icon',
-               'categories', 'featured', 'sha256'}
+               'categories', 'featured', 'sha256', 'kind', 'engine',
+               'installable', 'unavailable_reason', 'manual_upgrade_from'}
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -94,12 +95,13 @@ def main() -> int:
             err(f'{where} is not an object')
             continue
         tid = entry.get('id')
-        if not tid:
+        if not isinstance(tid, str) or not tid:
             err(f'{where} has no id')
             continue
         where = f'{tid}'
         if not SLUG_RE.match(tid):
             err(f'{where}: id is not a lowercase slug')
+            continue
         if tid in seen:
             err(f'{where}: duplicate id (also at index {seen[tid]})')
         seen[tid] = i
@@ -117,8 +119,16 @@ def main() -> int:
         if icon is not None and not ICON_RE.match(str(icon)):
             err(f'{where}: icon must be an https:// URL or a data:image/ URI')
         rev = entry.get('revision')
-        if rev is not None and (not isinstance(rev, int) or rev < 1):
+        if type(rev) is not int or rev < 1:
             err(f'{where}: revision must be an integer >= 1')
+        if entry.get('kind') not in ('compose', 'repo'):
+            err(f'{where}: kind must be compose or repo')
+        if 'engine' in entry and not isinstance(entry['engine'], dict):
+            err(f'{where}: engine must be an object')
+        if type(entry.get('installable', True)) is not bool:
+            err(f'{where}: installable must be a boolean')
+        if entry.get('installable') is False and not str(entry.get('unavailable_reason') or '').strip():
+            err(f'{where}: paused installs need an unavailable_reason')
         for extra in sorted(set(entry) - KNOWN_ENTRY):
             warn(f'{where}: unknown field {extra!r}')
 
@@ -133,7 +143,7 @@ def main() -> int:
             continue
         declared = entry.get('sha256')
         if declared is None:
-            warn(f'{where}: no sha256 — run scripts/generate_index.py')
+            err(f'{where}: no sha256 — run scripts/generate_index.py')
         elif not SHA256_RE.match(str(declared)):
             err(f'{where}: sha256 is not 64 lowercase hex chars')
         elif declared != sha256_of(path):

@@ -1,6 +1,7 @@
 id: redis-commander
 name: Redis Commander
 version: "0.8"
+revision: 2
 description: Web-based Redis management tool for viewing and editing data
 icon: https://serverkit.ai/imgs/template-icons/redis-commander.ico
 website: https://github.com/joeferner/redis-commander
@@ -33,6 +34,10 @@ ports:
   - port: 8081
     protocol: tcp
     description: Web interface
+
+requirements:
+  memory: 256MB
+  storage: 1GB
 
 compose:
   services:

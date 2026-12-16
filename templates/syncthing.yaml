@@ -1,6 +1,7 @@
 id: syncthing
 name: Syncthing
 version: "2.1"
+revision: 2
 description: Continuous file synchronization for decentralized, peer-to-peer sync
 icon: https://serverkit.ai/imgs/template-icons/syncthing.svg
 website: https://syncthing.net
@@ -41,6 +42,10 @@ volumes:
   - name: config
     path: /config
     description: Syncthing configuration
+
+requirements:
+  memory: 512MB
+  storage: 10GB
 
 compose:
   services:

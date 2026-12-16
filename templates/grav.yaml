@@ -1,6 +1,7 @@
 id: grav
 name: Grav CMS
 version: "1.7"
+revision: 2
 description: Modern flat-file CMS that is fast, simple, and flexible
 icon: https://serverkit.ai/imgs/template-icons/grav.png
 website: https://getgrav.org
@@ -26,6 +27,10 @@ volumes:
   - name: user
     path: /var/www/html/user
     description: Grav user content
+
+requirements:
+  memory: 512MB
+  storage: 2GB
 
 compose:
   services:

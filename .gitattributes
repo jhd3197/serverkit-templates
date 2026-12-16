@@ -1,0 +1,4 @@
+# The registry verifies the exact bytes downloaded by the panel.
+# Historical YAML includes mixed line endings. Never transform it on checkout.
+templates/*.yaml -text whitespace=cr-at-eol
+index.json -text whitespace=cr-at-eol

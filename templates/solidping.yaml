@@ -1,6 +1,8 @@
 id: solidping
 name: SolidPing
 version: "0.41.0"
+revision: 2
+one_shot_services: [bootstrap]
 description: Uptime and synthetic monitoring with 40+ check types, status pages, incidents and on-call alerts.
 icon: https://serverkit.ai/imgs/template-icons/solidping.svg
 categories:

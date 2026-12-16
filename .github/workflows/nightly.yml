@@ -32,8 +32,8 @@ jobs:
       SWEEP_IDS: ${{ github.event.inputs.ids }}
       SWEEP_UP: ${{ github.event.inputs.up }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install pyyaml
@@ -45,11 +45,25 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           docker system prune -af >/dev/null 2>&1 || true
           df -h / | tail -1
+      - name: Restore readiness history
+        if: env.SWEEP_IDS == ''
+        uses: actions/cache/restore@v5
+        with:
+          path: .sweep/history.json
+          key: readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: readiness-v1-
       - name: Sweep
         run: |
           up="${SWEEP_UP:-6}"
           if [ -n "$SWEEP_IDS" ]; then
             python3 scripts/compose_check.py --ids "$SWEEP_IDS" --manifests --up "$up"
           else
-            python3 scripts/compose_check.py --manifests --up "$up"
+            python3 scripts/compose_check.py --manifests --up "$up" --history .sweep/history.json
           fi
+
+      - name: Preserve readiness history even after a failed probe
+        if: always() && env.SWEEP_IDS == '' && hashFiles('.sweep/history.json') != ''
+        uses: actions/cache/save@v5
+        with:
+          path: .sweep/history.json
+          key: readiness-v1-${{ github.run_id }}-${{ github.run_attempt }}

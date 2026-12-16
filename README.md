@@ -4,7 +4,7 @@
 
 ### One-click, self-hosted apps for [ServerKit](https://github.com/jhd3197/ServerKit) — the official template registry
 
-[![Templates](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjhd3197%2Fserverkit-templates%2Fmaster%2Findex.json&query=%24.count&label=templates&color=6d5df6)](https://serverkit.ai/templates)
+[![Templates](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjhd3197%2Fserverkit-templates%2Fmain%2Findex.json&query=%24.count&label=templates&color=6d5df6)](https://serverkit.ai/templates)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-contributing)
 
@@ -27,7 +27,7 @@ Point a panel at it under *Templates → Repositories*, or via the API:
 curl -X POST https://your-panel/api/v1/templates/repos \
   -H 'Authorization: Bearer <token>' \
   -d '{"name":"serverkit-official",
-       "url":"https://raw.githubusercontent.com/jhd3197/serverkit-templates/master"}'
+       "url":"https://raw.githubusercontent.com/jhd3197/serverkit-templates/main"}'
 ```
 
 No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#quick-start).
@@ -90,7 +90,7 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 | **[Matomo](https://matomo.org)** | Google Analytics alternative that protects your data and your customers' privacy | [Install](https://serverkit.ai/templates/matomo) · [YAML](templates/matomo.yaml) |
 | **[Metabase](https://www.metabase.com)** | Open-source business intelligence and dashboards tool for exploring your data. | [Install](https://serverkit.ai/templates/metabase) · [YAML](templates/metabase.yaml) |
 | **[Plausible Analytics](https://plausible.io)** | Privacy-friendly, lightweight alternative to Google Analytics | [Install](https://serverkit.ai/templates/plausible) · [YAML](templates/plausible.yaml) |
-| **[PostHog](https://posthog.com)** | Open-source product analytics with session replay, feature flags, A/B testing, and event autocapture. | [Install](https://serverkit.ai/templates/posthog) · [YAML](templates/posthog.yaml) |
+| **[PostHog](https://posthog.com)** | Open-source product analytics with session replay, feature flags, A/B testing, and event autocapture. | Installs paused · [YAML](templates/posthog.yaml) |
 | **[Umami](https://umami.is)** | Simple, fast, privacy-focused alternative to Google Analytics | [Install](https://serverkit.ai/templates/umami) · [YAML](templates/umami.yaml) |
 
 ### 💼 Business & ERP
@@ -146,16 +146,16 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 |---|---|---|
 | **[Baserow](https://baserow.io)** | Open-source no-code database and Airtable alternative with real-time collaboration | [Install](https://serverkit.ai/templates/baserow) · [YAML](templates/baserow.yaml) |
 | **[Grist](https://www.getgrist.com)** | Modern relational spreadsheet that combines the flexibility of a spreadsheet with the robustness of a database | [Install](https://serverkit.ai/templates/grist) · [YAML](templates/grist.yaml) |
-| **[InfluxDB](https://www.influxdata.com)** | Purpose-built time series database for metrics, events, and IoT data | [Install](https://serverkit.ai/templates/influxdb) · [YAML](templates/influxdb.yaml) |
-| **[MariaDB](https://mariadb.org)** | Community-developed fork of MySQL — fast, stable, and drop-in compatible | [Install](https://serverkit.ai/templates/mariadb) · [YAML](templates/mariadb.yaml) |
+| **[InfluxDB](https://www.influxdata.com)** | Purpose-built time-series database for metrics, sensors and monitoring data | [Install](https://serverkit.ai/templates/influxdb) · [YAML](templates/influxdb.yaml) |
+| **[MariaDB](https://mariadb.org)** | Community-developed MySQL fork -- a drop-in relational database with a faster release cadence | [Install](https://serverkit.ai/templates/mariadb) · [YAML](templates/mariadb.yaml) |
 | **[Mongo Express](https://github.com/mongo-express/mongo-express)** | Web-based MongoDB admin interface for managing databases and collections | [Install](https://serverkit.ai/templates/mongo-express) · [YAML](templates/mongo-express.yaml) |
-| **[MongoDB](https://www.mongodb.com)** | Popular document database for modern applications — flexible JSON-like storage with powerful queries | [Install](https://serverkit.ai/templates/mongodb) · [YAML](templates/mongodb.yaml) |
-| **[MySQL](https://www.mysql.com)** | The world's most popular open-source relational database | [Install](https://serverkit.ai/templates/mysql) · [YAML](templates/mysql.yaml) |
+| **[MongoDB](https://www.mongodb.com)** | Document store with flexible schemas, aggregation pipelines and change streams | [Install](https://serverkit.ai/templates/mongodb) · [YAML](templates/mongodb.yaml) |
+| **[MySQL](https://www.mysql.com)** | The most widely deployed open-source relational database, with InnoDB storage and mature replication | [Install](https://serverkit.ai/templates/mysql) · [YAML](templates/mysql.yaml) |
 | **[NocoDB](https://nocodb.com)** | Open-source Airtable alternative — turns any database into a smart spreadsheet with forms, kanban, and APIs | [Install](https://serverkit.ai/templates/nocodb) · [YAML](templates/nocodb.yaml) |
 | **[pgAdmin 4](https://www.pgadmin.org)** | Web-based PostgreSQL administration and development platform | [Install](https://serverkit.ai/templates/pgadmin) · [YAML](templates/pgadmin.yaml) |
 | **[phpMyAdmin](https://www.phpmyadmin.net)** | Web-based MySQL and MariaDB administration tool | [Install](https://serverkit.ai/templates/phpmyadmin) · [YAML](templates/phpmyadmin.yaml) |
 | **[PostgreSQL](https://www.postgresql.org)** | The world's most advanced open-source relational database | [Install](https://serverkit.ai/templates/postgres) · [YAML](templates/postgres.yaml) |
-| **[Redis](https://redis.io)** | In-memory data store for caching, queues, sessions, and pub/sub | [Install](https://serverkit.ai/templates/redis) · [YAML](templates/redis.yaml) |
+| **[Redis](https://redis.io)** | In-memory key-value store used for cache, queues and ephemeral state | [Install](https://serverkit.ai/templates/redis) · [YAML](templates/redis.yaml) |
 | **[Redis Commander](https://github.com/joeferner/redis-commander)** | Web-based Redis management tool for viewing and editing data | [Install](https://serverkit.ai/templates/redis-commander) · [YAML](templates/redis-commander.yaml) |
 
 ### 🛠️ Development
@@ -172,7 +172,7 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 | **[Kestra](https://kestra.io)** | Event-driven declarative orchestration platform — build, schedule, and monitor workflows in YAML | [Install](https://serverkit.ai/templates/kestra) · [YAML](templates/kestra.yaml) |
 | **[Mailpit](https://mailpit.axllent.org)** | Email testing tool with a modern web UI — catch outgoing mail from your apps via SMTP | [Install](https://serverkit.ai/templates/mailpit) · [YAML](templates/mailpit.yaml) |
 | **[Node.js Application](https://nodejs.org)** | Custom Node.js application. Supports Node 18-21. Perfect for Express, Next.js, or any Node.js project. | [Install](https://serverkit.ai/templates/node-app) · [YAML](templates/node-app.yaml) |
-| **[PHP Application](https://www.php.net)** | Custom PHP application with Apache. Supports PHP 8.0-8.3. Perfect for Laravel, WordPress themes, or any PHP project. | [Install](https://serverkit.ai/templates/php-app) · [YAML](templates/php-app.yaml) |
+| **[PHP Application](https://www.php.net)** | Custom PHP application with Apache. Uses security-patched PHP 8.3. Perfect for Laravel, WordPress themes, or any PHP project. | [Install](https://serverkit.ai/templates/php-app) · [YAML](templates/php-app.yaml) |
 | **[Python Application](https://www.python.org)** | Custom Python application. Supports Python 3.9-3.12. Perfect for Flask, FastAPI, Django, or any Python project. | [Install](https://serverkit.ai/templates/python-app) · [YAML](templates/python-app.yaml) |
 | **[Verdaccio](https://verdaccio.org)** | Lightweight private npm proxy registry — cache packages and publish private modules | [Install](https://serverkit.ai/templates/verdaccio) · [YAML](templates/verdaccio.yaml) |
 | **[Windmill](https://www.windmill.dev)** | Developer platform to turn scripts into workflows, UIs, and scheduled jobs — an open-source Retool and Airflow alternative | [Install](https://serverkit.ai/templates/windmill) · [YAML](templates/windmill.yaml) |
@@ -390,7 +390,7 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 | **[Filestash](https://www.filestash.app)** | Modern web file manager that connects to SFTP, S3, FTP, WebDAV, Git, and more — a Dropbox-like UI over your existing storage | [Install](https://serverkit.ai/templates/filestash) · [YAML](templates/filestash.yaml) |
 | **[Garage](https://garagehq.deuxfleurs.fr)** | Lightweight S3-compatible object storage. Give each app its own bucket and a key that can only reach it. | [Install](https://serverkit.ai/templates/garage) · [YAML](templates/garage.yaml) |
 | **[Kopia](https://kopia.io)** | Fast and secure backup tool with encryption, deduplication, and cloud storage support — managed from a web UI | [Install](https://serverkit.ai/templates/kopia) · [YAML](templates/kopia.yaml) |
-| **[MinIO](https://min.io)** | High-performance, S3-compatible object storage for cloud-native applications | [Install](https://serverkit.ai/templates/minio) · [YAML](templates/minio.yaml) |
+| **[MinIO](https://min.io)** | High-performance, S3-compatible object storage for cloud-native applications | Installs paused · [YAML](templates/minio.yaml) |
 | **[Nextcloud](https://nextcloud.com)** | Self-hosted productivity platform with file sync and collaboration | [Install](https://serverkit.ai/templates/nextcloud) · [YAML](templates/nextcloud.yaml) |
 | **[PairDrop](https://pairdrop.net)** | AirDrop for the web — share files between devices on your network directly in the browser | [Install](https://serverkit.ai/templates/pairdrop) · [YAML](templates/pairdrop.yaml) |
 | **[Pingvin Share](https://github.com/stonith404/pingvin-share)** | Self-hosted file sharing platform — a WeTransfer alternative with links, expiry, and password protection | [Install](https://serverkit.ai/templates/pingvin-share) · [YAML](templates/pingvin-share.yaml) |
@@ -478,20 +478,25 @@ between releases.
 - **`revision`** — the version of *this template*, for a compose fix, a wrong
   port, or a bad healthcheck that ships no new upstream release.
 
-⚠️ **`revision` is reserved and not yet consumed.** Current panels compare
-`version` to decide "update available", so today a template-only fix cannot be
-published without also implying an app upgrade. Bump `version` for now; the
-field is emitted so the index is ready when panel support lands.
+The generator supplies revision 1 for older definitions. Increment the YAML
+`revision` on every recipe change, including image or resource changes.
+Leave the application `version` alone when the upstream release is unchanged.
+Older panels compare only versions and may miss recipe updates.
+
+A template with `installable: false` remains available for managing existing
+deployments. Its `unavailable_reason` explains why new installs are paused.
+`manual_upgrade_from` lists legacy application versions requiring a migration
+before moving to the current definition. See [release guidance](RELEASING.md).
 
 </details>
 
 <details>
 <summary><strong><code>sha256</code></strong></summary>
 
-Every index entry carries the SHA-256 of the file the panel will download. Not
-yet verified panel-side — it is published so verification can be enabled
-without reindexing, and so a PR diff names exactly which templates changed
-rather than just showing a churned index.
+Every index entry carries the SHA-256 of the exact YAML bytes a panel
+downloads. Regenerate the index after any file change. The digest detects
+inconsistency between the index and the fetched recipe. Trust in the index
+itself still depends on the configured registry.
 
 </details>
 
@@ -510,7 +515,7 @@ https://serverkit.ai/imgs/template-icons/<id>.svg
 
 Add the logo (SVG preferred, PNG fallback — [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)
 and [selfh.st/icons](https://selfh.st/icons/) cover most self-hosted apps) as
-`icons/<id>.*` in the same PR as the template. Merging to `master` publishes
+`icons/<id>.*` in the same PR as the template. Merging to `main` publishes
 both together — the proxy picks new files up from the branch tip, no website
 deploy needed. Only templates with no public logo inline a data URI.
 
@@ -531,7 +536,7 @@ scripts/
 
 </details>
 
-See [RELEASING.md](RELEASING.md) for publishing — merging to `master` **is**
+See [RELEASING.md](RELEASING.md) for publishing — merging to `main` **is**
 publishing.
 
 ## 📄 License

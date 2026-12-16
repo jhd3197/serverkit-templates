@@ -23,7 +23,7 @@ Layers, cheapest first, each one gating the next for a template:
               Counts against the registry's anonymous pull rate limit, so PRs
               run it for changed templates only and the nightly sweeps all.
 4. up       - `compose up`, wait until every service reports running (or a
-              one-shot exits 0), request the first declared HTTP port, then
+              declared one-shot exits 0), verify application readiness, then
               `compose down -v`. Templates that need hardware, host networking
               or elevated privileges are skipped; a CI runner has none of those.
 
@@ -36,6 +36,7 @@ import argparse
 import base64
 import datetime as dt
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -44,8 +45,7 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.error
-import urllib.request
+import ssl
 from pathlib import Path
 
 import yaml
@@ -58,7 +58,6 @@ HOST_BOUND_KEYS = ("devices", "privileged", "network_mode", "cap_add", "pid", "i
 # Runner memory is ~7 GB; leave room for Docker and the runner itself.
 UP_MEMORY_LIMIT_MB = 3072
 UP_READY_SECONDS = 180
-UP_HTTP_SECONDS = 120
 
 
 def sh(args, *, timeout=300, cwd=None, env=None, check=True):
@@ -73,9 +72,9 @@ def sh(args, *, timeout=300, cwd=None, env=None, check=True):
 def placeholder(name: str, var: dict, port_base: list[int]) -> str:
     kind = var.get("type", "string")
     default = var.get("default", "")
-    if kind == "port":
-        # The panel always allocates a free port; here any unused high port
-        # is fine as long as templates in one `up` batch never collide.
+    if kind == "port" or (name == "DNS_PORT" and str(default) == "53"):
+        # Keep DNS on a high port in CI so the runner's resolver can keep
+        # port 53. This does not change the installed template's default.
         port_base[0] += 1
         return str(port_base[0])
     if kind == "password":
@@ -181,6 +180,10 @@ def host_bound(compose: dict) -> str | None:
         for key in HOST_BOUND_KEYS:
             if key in service and service[key] not in (None, False, "bridge"):
                 return f"{service_name} uses {key}"
+        for volume in service.get("volumes") or []:
+            source = (volume.get("source") or "") if isinstance(volume, dict) else volume.split(":")[0]
+            if source.startswith(("/", "~", "..", "${")) or source.endswith(".sock"):
+                return f"{service_name} mounts host path {source}"
     return None
 
 
@@ -215,7 +218,8 @@ class Report:
         for tid, layer, status, detail in self.rows:
             if status == "ok" and layer in ("render", "config"):
                 continue  # keep the summary readable; failures and skips matter
-            lines.append(f"| {tid} | {layer} | {status} | {detail.replace('|', '/')[:160]} |")
+            detail = " ".join(detail.replace("|", "/").splitlines())[-800:]
+            lines.append(f"| {tid} | {layer} | {status} | {detail} |")
         checked = len({r[0] for r in self.rows})
         return f"{checked} templates checked, {self.errors} error(s)\n\n" + "\n".join(lines) + "\n"
 
@@ -243,60 +247,131 @@ def manifest_exists(image: str) -> str | None:
     return _manifest_cache[image]
 
 
-def http_port(template: dict, values: dict) -> str | None:
+def web_endpoint(template: dict, values: dict) -> tuple[str, int, str] | None:
+    endpoint = template.get("endpoint") or {}
+    protocol = endpoint.get("protocol")
+    if protocol:
+        if protocol not in ("http", "https"):
+            return None
+        return protocol, int(values[endpoint["port_var"]]), endpoint.get("path", "/")
     for entry in template.get("ports") or []:
-        if isinstance(entry, dict) and entry.get("protocol", "http") in ("http", "https"):
+        if isinstance(entry, dict) and entry.get("protocol") in ("http", "https"):
             port = str(entry.get("port", ""))
-            port = VAR_PATTERN.sub(lambda m: values.get(m.group(1), m.group(0)), port)
+            token = VAR_PATTERN.fullmatch(port)
+            if token:
+                return entry["protocol"], int(values[token[1]]), "/"
             if port.isdigit():
-                return port
+                return entry["protocol"], int(values.get("HTTP_PORT", port)), "/"
+    # Older templates declared a TCP port for a web interface.
+    for service in template["compose"]["services"].values():
+        if "${HTTP_PORT}:" in str(service.get("ports", [])):
+            return "http", int(values["HTTP_PORT"]), "/"
     return None
 
 
-def bring_up(workdir: Path, project: str, template: dict, values: dict) -> str:
+def web_status(protocol: str, port: int, path: str) -> int:
+    # Probe the disposable stack directly. Never follow a redirect or a proxy
+    # off the runner. Local HTTPS services may generate self-signed certificates.
+    if protocol == "https":
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        conn = http.client.HTTPSConnection("127.0.0.1", port, timeout=5, context=context)
+    else:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    try:
+        conn.request("GET", path)
+        return conn.getresponse().status
+    finally:
+        conn.close()
+
+
+def engine_probe(template: dict, values: dict) -> list[str] | None:
+    if not template.get("engine"):
+        return None
+    # Credentials here are synthetic CI placeholders. Do not log the command.
+    tid = template["id"]
+    if tid == "redis":
+        return ["-e", "REDISCLI_AUTH=" + values["DB_PASSWORD"], "app", "redis-cli", "ping"]
+    if tid == "mysql":
+        return ["-e", "MYSQL_PWD=" + values["DB_PASSWORD"], "app", "mysql", "-uroot", "-e", "SELECT 1"]
+    if tid == "mariadb":
+        return ["app", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    if tid == "mongodb":
+        return ["app", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+    return None
+
+
+def service_status(template: dict, rows: list[dict]) -> tuple[str, list[str]]:
+    expected = set(template["compose"]["services"])
+    jobs = set(template.get("one_shot_services", []))
+    if not jobs < expected:
+        raise RuntimeError("invalid one_shot_services or no long-running service")
+    observed = {s["Service"] for s in rows}
+    pending = [f"{s}=missing" for s in sorted(expected - observed)]
+    states = []
+    for row in rows:
+        service, state = row["Service"], row.get("State")
+        health = row.get("Health")
+        item = f"{service}={state}/{health or '-'}"
+        states.append(item)
+        if state == "exited":
+            if service not in jobs or row.get("ExitCode") != 0:
+                raise RuntimeError(f"{service} unexpectedly exited {row.get('ExitCode')}")
+        elif health == "unhealthy" or state in ("dead", "removing"):
+            raise RuntimeError(item)
+        elif service in jobs or state != "running" or health == "starting":
+            pending.append(item)
+    return ", ".join(states), pending
+
+
+def bring_up(workdir: Path, project: str, template: dict, values: dict, *, remove_images=False) -> str:
     compose = ["docker", "compose", "-p", project, "-f", str(workdir / "docker-compose.yml")]
     try:
         sh(compose + ["up", "-d", "--quiet-pull"], timeout=900, cwd=workdir)
-        deadline = time.time() + UP_READY_SECONDS
-        while True:
+        web = web_endpoint(template, values)
+        engine = engine_probe(template, values)
+        deadline = time.monotonic() + UP_READY_SECONDS
+        last = "no containers reported"
+        while time.monotonic() < deadline:
             raw = sh(compose + ["ps", "-a", "--format", "json"], cwd=workdir).stdout
-            services = [json.loads(line) for line in raw.splitlines() if line.strip()]
-            if not services:
-                raise RuntimeError("compose up started no services")
-            exited_badly = [s for s in services if s.get("State") == "exited" and s.get("ExitCode") not in (0, None)]
-            if exited_badly:
-                logs = sh(compose + ["logs", "--no-color", "--tail", "20", exited_badly[0]["Service"]],
-                          cwd=workdir, check=False).stdout
-                raise RuntimeError(f"{exited_badly[0]['Service']} exited {exited_badly[0].get('ExitCode')}: "
-                                   + logs.strip()[-300:])
-            pending = [s for s in services if s.get("State") not in ("running", "exited")
-                       or (s.get("Health") or "") == "starting"]
-            if not pending:
-                break
-            if time.time() > deadline:
-                raise RuntimeError("services still not running after %ss: %s" % (
-                    UP_READY_SECONDS, ", ".join(f"{s['Service']}={s.get('State')}/{s.get('Health') or '-'}" for s in pending)))
-            time.sleep(5)
-        unhealthy = [s for s in services if (s.get("Health") or "") == "unhealthy"]
-        if unhealthy:
-            raise RuntimeError("unhealthy: " + ", ".join(s["Service"] for s in unhealthy))
-        port = http_port(template, values)
-        if port:
-            deadline = time.time() + UP_HTTP_SECONDS
-            last = "no response"
-            while time.time() < deadline:
+            rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
+            states, pending = service_status(template, rows)
+            if pending:
+                last = ", ".join(pending)
+            elif web:
                 try:
-                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as res:
-                        return f"running; HTTP {res.status} on :{port}"
-                except urllib.error.HTTPError as exc:
-                    return f"running; HTTP {exc.code} on :{port}"  # answering at all is the point
-                except (OSError, urllib.error.URLError) as exc:
-                    last = str(exc)[:80]
-                time.sleep(3)
-            raise RuntimeError(f"running but nothing answered on :{port} within {UP_HTTP_SECONDS}s ({last})")
-        return "running (no HTTP port declared)"
+                    code = web_status(*web)
+                    last = f"{web[0].upper()} {code} on :{web[1]}{web[2]}"
+                    if 200 <= code < 300 or code in (301, 302, 303, 307, 308):
+                        return f"{states}, {last}"
+                except (OSError, http.client.HTTPException) as exc:
+                    last = str(exc)
+            elif engine:
+                result = sh(compose + ["exec", "-T", *engine], cwd=workdir, timeout=10, check=False)
+                if not result.returncode and (template["id"] != "redis" or result.stdout.strip() == "PONG"):
+                    return f"{states}, {template['id']} probe passed"
+                last = f"{template['id']} probe failed"
+            elif all(s.get("Health") == "healthy" for s in rows
+                     if s["Service"] not in template.get("one_shot_services", [])):
+                return f"{states}, container health checks passed"
+            else:
+                raise RuntimeError("no verified application readiness signal")
+            time.sleep(3)
+        raise RuntimeError(f"not ready after {UP_READY_SECONDS}s: {last}")
+    except (RuntimeError, subprocess.TimeoutExpired) as exc:
+        # Report states without exposing application logs or environment values.
+        try:
+            status = sh(compose + ["ps", "-a", "--format", "{{.Service}}={{.State}}/{{.Health}}"],
+                        cwd=workdir, check=False, timeout=30).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            status = "status unavailable"
+        raise RuntimeError(f"{status[:220]} | {str(exc)[-560:]}") from exc
     finally:
-        sh(compose + ["down", "-v", "--remove-orphans", "--timeout", "20"], timeout=300, cwd=workdir, check=False)
+        cleanup = ["down", "-v", "--remove-orphans", "--timeout", "20"]
+        if remove_images:
+            cleanup.extend(["--rmi", "all"])
+        sh(compose + cleanup, timeout=300, cwd=workdir, check=False)
 
 
 # ----------------------------------------------------------------------- main
@@ -316,14 +391,38 @@ def changed_ids(base: str) -> list[str]:
     return sorted(set(ids))
 
 
-def rotation(ids: list[str], count: int, seed: str | None) -> list[str]:
-    """A different slice each day so the whole catalog is covered over time."""
-    if count >= len(ids):
-        return ids
-    key = seed or dt.date.today().isoformat()
-    start = int(hashlib.sha256(key.encode()).hexdigest(), 16) % len(ids)
-    ordered = ids[start:] + ids[:start]
-    return ordered[:count]
+def rotation(ids: list[str], count: int, seed: str | None, history=None) -> list[str]:
+    """Oldest checks first. Failed probes yield one turn to others."""
+    if not ids or count <= 0:
+        return []
+    if history is not None and not seed:
+        def priority(tid):
+            item = history.get(tid, {})
+            attempt = item.get("attempt", 0)
+            verified = item.get("verified", 0)
+            # Retrying a persistent failure must not starve the rest of the queue.
+            return max(attempt, verified), verified, tid
+        return sorted(ids, key=priority)[:count]
+    # Cache-free mode walks consecutive slices, even when N does not divide the catalog.
+    day = int(hashlib.sha256(seed.encode()).hexdigest(), 16) if seed else dt.date.today().toordinal()
+    start = (day * count) % len(ids)
+    return (ids[start:] + ids[:start])[:count]
+
+
+def ineligible(template: dict, values: dict) -> str | None:
+    reason = host_bound(template["compose"])
+    if reason:
+        return reason
+    need = memory_mb(template)
+    if need > UP_MEMORY_LIMIT_MB:
+        return f"declares {need} MB of memory"
+    if template.get("id") == "wordpress-external-db":
+        return "requires a separately provisioned database"
+    if not web_endpoint(template, values) and not engine_probe(template, values):
+        services = template["compose"]["services"].values()
+        if not any(s.get("healthcheck") for s in services):
+            return "no application probe declared"
+    return None
 
 
 def main() -> int:
@@ -333,7 +432,8 @@ def main() -> int:
     parser.add_argument("--manifests", action="store_true", help="verify every referenced image exists")
     parser.add_argument("--up", type=int, default=0, metavar="N", help="bring N templates up (daily rotation)")
     parser.add_argument("--seed", help="rotation seed (default: today's date)")
-    parser.add_argument("--keep-images", action="store_true", help="on CI, do not prune images after --up (never pruned off CI)")
+    parser.add_argument("--history", type=Path, help="JSON file of last attempts and successful readiness checks")
+    parser.add_argument("--keep-images", action="store_true", help="retain this project's images on hosted CI")
     args = parser.parse_args()
 
     if args.ids:
@@ -342,6 +442,10 @@ def main() -> int:
         ids = changed_ids(args.changed)
     else:
         ids = sorted(p.stem for p in TEMPLATES_DIR.glob("*.yaml"))
+    if any(not re.fullmatch(r"[a-z0-9][a-z0-9-]*", tid) for tid in ids):
+        parser.error("expected lowercase template ids")
+    if args.up < 0:
+        parser.error("--up must be nonnegative")
     report = Report()
     if not ids:
         print("no templates selected")
@@ -378,34 +482,53 @@ def main() -> int:
             except Exception as exc:  # noqa: BLE001
                 report.fail(tid, "config", str(exc))
                 continue
-            rendered[tid] = (workdir, template, values)
+            paused = template.get("installable") is False
+            if paused:
+                report.skip(tid, "install", template["unavailable_reason"])
+            failed = False
             if args.manifests:
+                # A build-only image still depends on its Dockerfile base images.
+                for name, content in files:
+                    if name.startswith("Dockerfile"):
+                        images.extend(re.findall(r"^FROM\s+(\S+)", content, flags=re.MULTILINE | re.I))
                 for image in images:
                     problem = manifest_exists(image)
                     if problem:
-                        report.fail(tid, "manifest", f"{image}: {problem}")
+                        if paused:
+                            report.skip(tid, "manifest", f"paused: {image}: {problem}")
+                        else:
+                            report.fail(tid, "manifest", f"{image}: {problem}")
+                            failed = True
                     else:
                         report.ok(tid, "manifest", image)
+            if not failed and not paused:
+                rendered[tid] = (workdir, template, values)
 
         if args.up:
-            for tid in rotation(sorted(rendered), args.up, args.seed):
-                workdir, template, values = rendered[tid]
-                reason = host_bound(template["compose"])
+            history = {} if args.history else None
+            if args.history and args.history.is_file():
+                history = json.loads(args.history.read_text(encoding="utf-8"))
+            eligible = []
+            for tid, (_, template, values) in rendered.items():
+                reason = ineligible(template, values)
                 if reason:
                     report.skip(tid, "up", reason)
-                    continue
-                need = memory_mb(template)
-                if need > UP_MEMORY_LIMIT_MB:
-                    report.skip(tid, "up", f"declares {need} MB of memory")
-                    continue
+                else:
+                    eligible.append(tid)
+            for tid in rotation(sorted(eligible), args.up, args.seed, history):
+                workdir, template, values = rendered[tid]
+                remove_images = os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted" and not args.keep_images
+                entry = history.setdefault(tid, {}) if history is not None else {}
+                entry["attempt"] = int(time.time())
                 try:
-                    report.ok(tid, "up", bring_up(workdir, f"skci-{tid}"[:60], template, values))
+                    detail = bring_up(workdir, f"skci-{tid}"[:60], template, values, remove_images=remove_images)
+                    entry["verified"] = int(time.time())
+                    report.ok(tid, "up", detail)
                 except Exception as exc:  # noqa: BLE001
                     report.fail(tid, "up", str(exc))
-                # A runner's disk is small and throwaway. On a workstation this
-                # prune deletes every image no container uses, not only ours.
-                if os.environ.get("CI") and not args.keep_images:
-                    sh(["docker", "image", "prune", "-af"], check=False, timeout=300)
+                if args.history:
+                    args.history.parent.mkdir(parents=True, exist_ok=True)
+                    args.history.write_text(json.dumps(history, sort_keys=True) + "\n", encoding="utf-8")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

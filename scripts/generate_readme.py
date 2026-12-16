@@ -95,6 +95,7 @@ def load_templates():
             "description": doc.get("description", ""),
             "website": doc.get("website"),
             "kind": doc.get("kind", "compose"),
+            "installable": doc.get("installable", True),
         })
     for entries in groups.values():
         entries.sort(key=lambda e: e["name"].lower())
@@ -125,8 +126,8 @@ def render(groups):
             name = esc(e["name"])
             app = f"[{name}]({e['website']})" if e.get("website") else name
             badge = " 🚀" if e["kind"] == "repo" else ""
-            links = (f"[Install]({SITE}/{e['id']}) · "
-                     f"[YAML](templates/{e['id']}.yaml)")
+            action = f"[Install]({SITE}/{e['id']})" if e["installable"] else "Installs paused"
+            links = f"{action} · [YAML](templates/{e['id']}.yaml)"
             cat_lines.append(f"| **{app}**{badge} | {esc(e['description'])} | {links} |")
         cat_lines.append("")
     cat_lines.append("🚀 = deployed straight from its Git repository (repo template) "

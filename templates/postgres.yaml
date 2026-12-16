@@ -1,6 +1,7 @@
 id: postgres
 name: PostgreSQL
 version: "1.0"
+revision: 2
 description: The world's most advanced open-source relational database
 icon: https://serverkit.ai/imgs/template-icons/postgres.svg
 website: https://www.postgresql.org
@@ -49,6 +50,11 @@ compose:
         POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       volumes:
         - postgres-data:/var/lib/postgresql/data
+      healthcheck:
+        test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+        interval: 5s
+        timeout: 5s
+        retries: 12
   volumes:
     postgres-data:
 
