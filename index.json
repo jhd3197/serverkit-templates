@@ -1,7 +1,7 @@
 {
   "name": "serverkit-official",
   "schema_version": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-20",
   "count": 218,
   "templates": [
     {
@@ -138,7 +138,7 @@
     {
       "id": "authelia",
       "name": "Authelia",
-      "version": "4.39",
+      "version": "4.39.28",
       "description": "Authentication and authorization server providing 2FA and SSO",
       "icon": "https://serverkit.ai/imgs/template-icons/authelia.png",
       "categories": [
@@ -146,9 +146,12 @@
         "authentication",
         "sso"
       ],
+      "manual_upgrade_from": [
+        "4.39"
+      ],
       "kind": "compose",
-      "revision": 2,
-      "sha256": "1489419572debf40d073a3d4c96eaec80c2b518d1b0a9e3b321fb33967ea018c"
+      "revision": 3,
+      "sha256": "ec02661550b26505ceb3943165fa5f5be612d0ca3f377ff9030ab402b08835cc"
     },
     {
       "id": "authentik",
@@ -208,8 +211,8 @@
         "low-code"
       ],
       "kind": "compose",
-      "revision": 1,
-      "sha256": "954a94691e2a22dc61e04cdbea263e298cd12fd0fb2efeab5e1945b12ebbe893"
+      "revision": 2,
+      "sha256": "04cc663e9e2662c8d6b49fc608317d3717359a7d5f3dc15924a59964c7c6043a"
     },
     {
       "id": "bazarr",
@@ -341,8 +344,8 @@
         "search"
       ],
       "kind": "compose",
-      "revision": 1,
-      "sha256": "39f82287db3caa912fb841518d6e90f7cdf81a09edcc4ca22a4f84358a052ef7"
+      "revision": 2,
+      "sha256": "a4539dc8069f30f6594c189485078dc7149623469531f33e7bb1794c8859a4be"
     },
     {
       "id": "code-server",
@@ -445,8 +448,8 @@
         "productivity"
       ],
       "kind": "compose",
-      "revision": 1,
-      "sha256": "04aef4595ee2b55d8e968550cf3a5e34e86c15308ac27a247849c94cc51c3c0f"
+      "revision": 2,
+      "sha256": "6f1a502672526a9a559bbb38d069e6b0d7afae35c59590c52e68298bc5b8da8f"
     },
     {
       "id": "docuseal",

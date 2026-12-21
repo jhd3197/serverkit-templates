@@ -21,6 +21,9 @@ class SmokeTests(unittest.TestCase):
         for tid, var, path in (("jaeger", "UI_PORT", "/"), ("jenkins", "HTTP_PORT", "/login"),
                                ("adguard-home", "HTTP_PORT", "/"), ("bookstack", "HTTP_PORT", "/"),
                                ("snipe-it", "HTTP_PORT", "/health"),
+                               ("chroma", "HTTP_PORT", "/api/v2/heartbeat"),
+                               ("documenso", "HTTP_PORT", "/api/health"),
+                               ("baserow", "HTTP_PORT", "/"),
                                ("loki", "HTTP_PORT", "/ready"), ("registry", "HTTP_PORT", "/v2/"),
                                ("matrix-synapse", "HTTP_PORT", "/_matrix/client/versions")):
             with self.subTest(template=tid):
@@ -41,6 +44,54 @@ class SmokeTests(unittest.TestCase):
             self.assertEqual(("127.0.0.1", 18231), connection.call_args.args)
             connection.return_value.request.assert_called_once_with("GET", "/status")
             connection.return_value.close.assert_called_once()
+
+    def test_authelia_cookie_domain_and_configuration_volume(self):
+        text, values, files = sweep.render(sweep.load("authelia"), "ci", [18000])
+        self.assertEqual("ci.example.test", values["DOMAIN"])
+        self.assertIn("https://auth.ci.example.test", dict(files)["configuration.yml"])
+        self.assertIn("authelia_config:/config", text)
+        self.assertIn("./configuration.yml:/config/configuration.yml:ro", text)
+
+    def test_documenso_readiness_uses_node_and_waits_for_postgres(self):
+        service = sweep.load("documenso")["compose"]["services"]["documenso"]
+        self.assertEqual("service_healthy", service["depends_on"]["db"]["condition"])
+        self.assertEqual(["CMD", "node", "-e"], service["healthcheck"]["test"][:3])
+        self.assertIn("/api/health", service["healthcheck"]["test"][3])
+
+    def test_cold_start_uses_recipe_timeout_and_reports_elapsed_seconds(self):
+        template = sweep.load("baserow")
+        self.assertEqual(300, sweep.ready_timeout(template))
+        with self.assertRaises(ValueError):
+            sweep.ready_timeout({"endpoint": {"timeout": 901}})
+        row = json.dumps({"Service": "baserow", "State": "running", "Health": "healthy"})
+        with patch.object(sweep, "sh", return_value=Mock(stdout=row)), \
+                patch.object(sweep, "web_status", return_value=200), \
+                patch.object(sweep.time, "monotonic", side_effect=[0, 185]):
+            detail = sweep.bring_up(Path("."), "ci", template, {"HTTP_PORT": "18001"})
+        self.assertIn("ready after 185.0s", detail)
+
+    def test_chroma_checks_a_real_heartbeat(self):
+        with patch.object(sweep.http.client, "HTTPConnection") as conn:
+            response = conn.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"nanosecond heartbeat": 100}'
+            args = ("http", 18000, "/api/v2/heartbeat")
+            self.assertEqual(200, sweep.web_status(*args, chroma=True))
+            for body in (b'{}', b'not json', b'{"nanosecond heartbeat": false}'):
+                response.read.return_value = body
+                with self.assertRaises(sweep.http.client.HTTPException):
+                    sweep.web_status(*args, chroma=True)
+            response.status = 302
+            with self.assertRaises(sweep.http.client.HTTPException):
+                sweep.web_status(*args, chroma=True)
+
+    def test_image_metadata_is_best_effort(self):
+        detail = 'linux/amd64 ["example@sha256:abcd"] sha256:123'
+        with patch.object(sweep, "sh", side_effect=[Mock(stdout="abc"), Mock(stdout=detail)]) as run:
+            self.assertEqual([detail], sweep.image_details(["docker", "compose"], Path(".")))
+            self.assertIn("--format", run.call_args.args[0])
+        with patch.object(sweep, "sh", side_effect=RuntimeError("inspect failed")):
+            self.assertEqual([], sweep.image_details(["docker", "compose"], Path(".")))
 
     def test_only_declared_jobs_may_exit_zero(self):
         definition = {"compose": {"services": {"init": {}, "app": {}}}, "one_shot_services": ["init"]}
@@ -79,8 +130,12 @@ class SmokeTests(unittest.TestCase):
             self.assertTrue(sweep.ineligible(template, values))
 
     def test_history_prefers_unseen_and_older_checks(self):
-        history = {"b": {"attempt": 1, "verified": 2}, "a": {"attempt": 4}, "c": {"attempt": 3, "verified": 3}}
+        history = {"b": {"attempt": 1, "verified": 2}, "a": {"attempt": 4, "retried": True},
+                   "c": {"attempt": 3, "verified": 3}}
         self.assertEqual(["d", "b"], sweep.rotation(list("abcd"), 2, None, history))
+        history["a"]["retried"] = False
+        self.assertEqual(["c", "a", "d"], sweep.rotation(
+            list("abcd"), 3, None, history, dict(a=1, b=1, c=2, d=1)))
         self.assertEqual([], sweep.rotation([], 2, None))
         report = sweep.Report()
         report.fail("app", "up", "x" * 900 + "\nlast failure | port in use")

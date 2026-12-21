@@ -1,6 +1,7 @@
 id: baserow
 name: Baserow
 version: "1.0"
+revision: 2
 description: Open-source no-code database and Airtable alternative with real-time collaboration
 icon: https://serverkit.ai/imgs/template-icons/baserow.svg
 website: https://baserow.io
@@ -9,6 +10,14 @@ categories:
   - database
   - productivity
   - low-code
+
+endpoint:
+  service: baserow
+  protocol: http
+  port_var: HTTP_PORT
+  path: /
+  # The all-in-one image initializes its database during a cold start.
+  timeout: 300
 
 variables:
   - name: HTTP_PORT
