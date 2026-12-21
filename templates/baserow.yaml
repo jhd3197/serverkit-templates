@@ -1,7 +1,7 @@
 id: baserow
 name: Baserow
 version: "1.0"
-revision: 2
+revision: 3
 description: Open-source no-code database and Airtable alternative with real-time collaboration
 icon: https://serverkit.ai/imgs/template-icons/baserow.svg
 website: https://baserow.io
@@ -17,7 +17,7 @@ endpoint:
   port_var: HTTP_PORT
   path: /
   # The all-in-one image initializes its database during a cold start.
-  timeout: 300
+  timeout: 480
 
 variables:
   - name: HTTP_PORT
@@ -32,26 +32,33 @@ ports:
     description: Baserow Web UI
 
 requirements:
-  memory: 2GB
+  memory: 3GB
   storage: 4GB
 
 compose:
   services:
     baserow:
-      image: baserow/baserow:latest
+      image: baserow/baserow:3.0.2
       container_name: ${APP_NAME}
       restart: unless-stopped
       ports:
         - "${HTTP_PORT}:80"
       environment:
         BASEROW_PUBLIC_URL: "http://localhost:${HTTP_PORT}"
+        # Both the panel and the catalog runner connect via 127.0.0.1.
+        BASEROW_EXTRA_PUBLIC_URLS: "http://127.0.0.1:${HTTP_PORT}"
+      # Inherit Baserow's backend-healthcheck. The UI redirects even while
+      # the backend is migrating and the default third check fails at 180s.
+      healthcheck:
+        start_period: 420s
+        interval: 15s
       volumes:
         - baserow-data:/baserow/data
   volumes:
     baserow-data:
 
 post_install: |
-  Baserow is running at http://your-server:${HTTP_PORT}
-
-  - Create the first account to get started. If you access it from another
-    hostname, update BASEROW_PUBLIC_URL accordingly.
+  Initial database migrations can take several minutes.
+  On the server, open http://localhost:${HTTP_PORT} to create the first account.
+  For remote access, set BASEROW_PUBLIC_URL to your public URL including the
+  protocol and any nonstandard port, then recreate the service.

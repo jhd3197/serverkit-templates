@@ -1,7 +1,7 @@
 {
   "name": "serverkit-official",
   "schema_version": 1,
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "count": 218,
   "templates": [
     {
@@ -211,8 +211,8 @@
         "low-code"
       ],
       "kind": "compose",
-      "revision": 2,
-      "sha256": "04cc663e9e2662c8d6b49fc608317d3717359a7d5f3dc15924a59964c7c6043a"
+      "revision": 3,
+      "sha256": "ad09637fff7f89b99f2b2746f6ff003fcccfce492a3d5c20038803e363ce807a"
     },
     {
       "id": "bazarr",

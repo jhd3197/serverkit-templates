@@ -58,17 +58,29 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual(["CMD", "node", "-e"], service["healthcheck"]["test"][:3])
         self.assertIn("/api/health", service["healthcheck"]["test"][3])
 
+    def test_baserow_keeps_the_backend_check_and_accepts_the_panel_host(self):
+        template = sweep.load("baserow")
+        service = template["compose"]["services"]["baserow"]
+        self.assertEqual({"start_period": "420s", "interval": "15s"}, service["healthcheck"])
+        rendered, values, _ = sweep.render(template, "ci", [18000])
+        self.assertIn("http://127.0.0.1:" + values["HTTP_PORT"], rendered)
+        # The web frontend alone can return 302 before the backend is ready.
+        status = {"Service": "baserow", "State": "running", "Health": "starting"}
+        self.assertTrue(sweep.service_status(template, [status])[1])
+        with self.assertRaisesRegex(RuntimeError, "unhealthy"):
+            sweep.service_status(template, [dict(status, Health="unhealthy")])
+
     def test_cold_start_uses_recipe_timeout_and_reports_elapsed_seconds(self):
         template = sweep.load("baserow")
-        self.assertEqual(300, sweep.ready_timeout(template))
+        self.assertEqual(480, sweep.ready_timeout(template))
         with self.assertRaises(ValueError):
             sweep.ready_timeout({"endpoint": {"timeout": 901}})
         row = json.dumps({"Service": "baserow", "State": "running", "Health": "healthy"})
         with patch.object(sweep, "sh", return_value=Mock(stdout=row)), \
                 patch.object(sweep, "web_status", return_value=200), \
-                patch.object(sweep.time, "monotonic", side_effect=[0, 185]):
+                patch.object(sweep.time, "monotonic", side_effect=[0, 365]):
             detail = sweep.bring_up(Path("."), "ci", template, {"HTTP_PORT": "18001"})
-        self.assertIn("ready after 185.0s", detail)
+        self.assertIn("ready after 365.0s", detail)
 
     def test_chroma_checks_a_real_heartbeat(self):
         with patch.object(sweep.http.client, "HTTPConnection") as conn:
