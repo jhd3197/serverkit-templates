@@ -147,6 +147,9 @@ def render(template: dict, app_name: str, port_base: list[int]) -> tuple[str, di
     for var in declared:
         if isinstance(var, dict) and var.get("name"):
             values[var["name"]] = placeholder(var["name"], var, port_base)
+    if template.get("id") == "authelia":
+        # A single label like "ci" is rejected as a cookie domain by Authelia.
+        values["DOMAIN"] = "ci.example.test"
     compose = json.loads(json.dumps(template["compose"]))  # a private copy to mutate
     unresolved = set()
 
@@ -269,7 +272,7 @@ def web_endpoint(template: dict, values: dict) -> tuple[str, int, str] | None:
     return None
 
 
-def web_status(protocol: str, port: int, path: str) -> int:
+def web_status(protocol: str, port: int, path: str, *, chroma=False) -> int:
     # Probe the disposable stack directly. Never follow a redirect or a proxy
     # off the runner. Local HTTPS services may generate self-signed certificates.
     if protocol == "https":
@@ -281,7 +284,18 @@ def web_status(protocol: str, port: int, path: str) -> int:
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     try:
         conn.request("GET", path)
-        return conn.getresponse().status
+        response = conn.getresponse()
+        if chroma:
+            if response.status != 200:
+                raise http.client.HTTPException(f"heartbeat returned HTTP {response.status}")
+            try:
+                data = json.loads(response.read(4096))
+            except ValueError as exc:
+                raise http.client.HTTPException("invalid heartbeat JSON") from exc
+            heartbeat = data.get("nanosecond heartbeat") if isinstance(data, dict) else None
+            if type(heartbeat) is not int or heartbeat <= 0:
+                raise http.client.HTTPException("missing Chroma heartbeat")
+        return response.status
     finally:
         conn.close()
 
@@ -325,15 +339,38 @@ def service_status(template: dict, rows: list[dict]) -> tuple[str, list[str]]:
     return ", ".join(states), pending
 
 
-def bring_up(workdir: Path, project: str, template: dict, values: dict, *, remove_images=False) -> str:
+def ready_timeout(template: dict) -> int:
+    timeout = (template.get("endpoint") or {}).get("timeout", UP_READY_SECONDS)
+    if type(timeout) is not int or not 1 <= timeout <= 900:
+        raise ValueError("endpoint timeout must be between 1 and 900 seconds")
+    return timeout
+
+
+def image_details(compose: list[str], workdir: Path) -> list[str]:
+    """Record the pulled platform and digests without dumping inspect output or logs."""
+    try:
+        ids = sh(compose + ["images", "-q"], cwd=workdir, timeout=15).stdout.split()
+        if ids:
+            fmt = "{{.Os}}/{{.Architecture}} {{json .RepoDigests}} {{.Id}}"
+            return sh(["docker", "image", "inspect", "--format", fmt, *sorted(set(ids))],
+                      cwd=workdir, timeout=15).stdout.splitlines()
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        pass
+    return []
+
+
+def bring_up(workdir: Path, project: str, template: dict, values: dict, *,
+             remove_images=False, evidence=None) -> str:
     compose = ["docker", "compose", "-p", project, "-f", str(workdir / "docker-compose.yml")]
     try:
         sh(compose + ["up", "-d", "--quiet-pull"], timeout=900, cwd=workdir)
         web = web_endpoint(template, values)
         engine = engine_probe(template, values)
-        deadline = time.monotonic() + UP_READY_SECONDS
+        timeout = ready_timeout(template)
+        started = time.monotonic()
+        deadline = started + timeout
         last = "no containers reported"
-        while time.monotonic() < deadline:
+        while (now := time.monotonic()) < deadline:
             raw = sh(compose + ["ps", "-a", "--format", "json"], cwd=workdir).stdout
             rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
             states, pending = service_status(template, rows)
@@ -341,10 +378,10 @@ def bring_up(workdir: Path, project: str, template: dict, values: dict, *, remov
                 last = ", ".join(pending)
             elif web:
                 try:
-                    code = web_status(*web)
+                    code = web_status(*web, chroma=template.get("id") == "chroma")
                     last = f"{web[0].upper()} {code} on :{web[1]}{web[2]}"
                     if 200 <= code < 300 or code in (301, 302, 303, 307, 308):
-                        return f"{states}, {last}"
+                        return f"{states}, {last}, ready after {now - started:.1f}s"
                 except (OSError, http.client.HTTPException) as exc:
                     last = str(exc)
             elif engine:
@@ -358,7 +395,7 @@ def bring_up(workdir: Path, project: str, template: dict, values: dict, *, remov
             else:
                 raise RuntimeError("no verified application readiness signal")
             time.sleep(3)
-        raise RuntimeError(f"not ready after {UP_READY_SECONDS}s: {last}")
+        raise RuntimeError(f"not ready after {timeout}s: {last}")
     except (RuntimeError, subprocess.TimeoutExpired) as exc:
         # Report states without exposing application logs or environment values.
         try:
@@ -368,6 +405,8 @@ def bring_up(workdir: Path, project: str, template: dict, values: dict, *, remov
             status = "status unavailable"
         raise RuntimeError(f"{status[:220]} | {str(exc)[-560:]}") from exc
     finally:
+        if evidence is not None:
+            evidence["images"] = image_details(compose, workdir)
         cleanup = ["down", "-v", "--remove-orphans", "--timeout", "20"]
         if remove_images:
             cleanup.extend(["--rmi", "all"])
@@ -391,8 +430,8 @@ def changed_ids(base: str) -> list[str]:
     return sorted(set(ids))
 
 
-def rotation(ids: list[str], count: int, seed: str | None, history=None) -> list[str]:
-    """Oldest checks first. Failed probes yield one turn to others."""
+def rotation(ids: list[str], count: int, seed: str | None, history=None, revisions=None) -> list[str]:
+    """Check changed recipes and retry each failed probe once before normal rotation."""
     if not ids or count <= 0:
         return []
     if history is not None and not seed:
@@ -400,8 +439,9 @@ def rotation(ids: list[str], count: int, seed: str | None, history=None) -> list
             item = history.get(tid, {})
             attempt = item.get("attempt", 0)
             verified = item.get("verified", 0)
-            # Retrying a persistent failure must not starve the rest of the queue.
-            return max(attempt, verified), verified, tid
+            changed = revisions and item and item.get("revision", 1) != revisions[tid]
+            retry = attempt > verified and not item.get("retried")
+            return (0 if changed else 1 if retry else 2), max(attempt, verified), verified, tid
         return sorted(ids, key=priority)[:count]
     # Cache-free mode walks consecutive slices, even when N does not divide the catalog.
     day = int(hashlib.sha256(seed.encode()).hexdigest(), 16) if seed else dt.date.today().toordinal()
@@ -515,17 +555,27 @@ def main() -> int:
                     report.skip(tid, "up", reason)
                 else:
                     eligible.append(tid)
-            for tid in rotation(sorted(eligible), args.up, args.seed, history):
+            revisions = {tid: rendered[tid][1].get("revision", 1) for tid in eligible}
+            for tid in rotation(sorted(eligible), args.up, args.seed, history, revisions):
                 workdir, template, values = rendered[tid]
                 remove_images = os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted" and not args.keep_images
                 entry = history.setdefault(tid, {}) if history is not None else {}
-                entry["attempt"] = int(time.time())
+                entry["retried"] = (entry.get("revision", 1) == revisions[tid]
+                                    and entry.get("attempt", 0) > entry.get("verified", 0))
+                entry.update(attempt=int(time.time()), revision=revisions[tid], images=[])
                 try:
-                    detail = bring_up(workdir, f"skci-{tid}"[:60], template, values, remove_images=remove_images)
+                    detail = bring_up(workdir, f"skci-{tid}"[:60], template, values,
+                                      remove_images=remove_images, evidence=entry)
                     entry["verified"] = int(time.time())
+                    entry["verified_revision"] = revisions[tid]
                     report.ok(tid, "up", detail)
                 except Exception as exc:  # noqa: BLE001
                     report.fail(tid, "up", str(exc))
+                if entry["images"]:
+                    for image in entry["images"]:
+                        report.ok(tid, "image", image)
+                else:
+                    report.skip(tid, "image", "no resolved image metadata available")
                 if args.history:
                     args.history.parent.mkdir(parents=True, exist_ok=True)
                     args.history.write_text(json.dumps(history, sort_keys=True) + "\n", encoding="utf-8")

@@ -37,9 +37,10 @@ does not establish that the app boots or that a migration works.
 CI verifies generated files, index hashes, schema compatibility, shared
 engines, resource requirements, WordPress runtime parity and Compose
 rendering. The nightly workflow checks manifests, including paused images,
-and starts eligible stacks in order of their last check. It caches attempt
-and successful verification times. Failures join the queue again after
-older checks. A scheduled run reports the status of each probe, including
+and starts eligible stacks. Changed revisions run first, followed by one
+retry for each failed probe, then the least recently tested stacks. The
+history records attempt and successful verification times, recipe revisions
+and available image digests and architectures. A scheduled run reports the status of each probe, including
 paused stacks. Review any skipped probes before declaring a release ready.
 
 ## Catalog contract
@@ -58,6 +59,11 @@ when a web endpoint needs an explicit choice. Name initialization jobs in
 smoke test. Local HTTPS probes use the declared scheme, accept a disposable
 self-signed certificate and inspect the response without following redirects.
 A successful web probe requires a 2xx status or a standard redirect.
+The runner uses the recipe's timeout (1 to 900 seconds) or 180 seconds
+when absent. It records elapsed web readiness time after Compose starts.
+Chroma additionally requires a positive nanosecond heartbeat. The Documenso
+health route can succeed with a signing certificate warning. Verify a real
+signature and email delivery separately before using it for documents.
 
 ## Deployment and recovery gates
 
@@ -75,6 +81,7 @@ the result. Restoring an old Compose file cannot undo a changed data format.
 | Authentik, BookStack, GitLab Runner, Mattermost, Outline, WG-Easy, n8n, Home Assistant | Rehearse each application's supported intermediate versions, immutable keys, worker or client compatibility and a restore. The listed legacy versions require a manual migration. |
 | MinIO and PostHog | New installs are paused. Preserve running services and original images. Restore the database, object data and metadata together. Before re-enabling installs, verify anonymous image access on each supported platform, startup, write/read, restart and recovery. PostHog additionally needs a review of its full dependency set. |
 | AdGuard Home | Check the setup wizard and test both TCP and UDP DNS on an isolated host. CI allocates a high test port. Production still defaults to port 53, which must be available. |
+| Authelia 4.39 | Earlier renders could drop the named volume when mounting the configuration file. Preserve the existing /config contents, including user records and SQLite data, and compare the generated configuration with operator changes. Test a copy in the new named volume, verify login and restart persistence before switching traffic. |
 
 Keep unsupported major upgrades in a separate review. This includes moving
 the MySQL services in Joomla, Kimai and Monica, PostgreSQL in Rallly, and
