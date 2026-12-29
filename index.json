@@ -1,8 +1,8 @@
 {
   "name": "serverkit-official",
   "schema_version": 1,
-  "updated": "2026-12-21",
-  "count": 218,
+  "updated": "2026-12-28",
+  "count": 219,
   "templates": [
     {
       "id": "2fauth",
@@ -621,6 +621,22 @@
       "kind": "compose",
       "revision": 2,
       "sha256": "87737660c027eb78556ea77777b5312e704678bcaa6c64b5ff7748ea308f4822"
+    },
+    {
+      "id": "fanscut",
+      "name": "FansCut",
+      "version": "0.1.13",
+      "description": "Skip filler, join films and make fan edits from the shows and movies you own. Your files stay untouched.",
+      "icon": "https://serverkit.ai/imgs/template-icons/fanscut.svg",
+      "categories": [
+        "media",
+        "video",
+        "entertainment"
+      ],
+      "featured": true,
+      "kind": "compose",
+      "revision": 1,
+      "sha256": "cbf9bebec768f6c1d670c8affbf23fef91ddbaf775aa720fab905a2fe526c333"
     },
     {
       "id": "filebrowser",
