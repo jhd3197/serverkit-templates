@@ -1,0 +1,130 @@
+id: fanscut
+name: FansCut
+version: "0.1.13"
+description: Skip filler, join films and make fan edits from the shows and movies you own. Your files stay untouched.
+icon: https://serverkit.ai/imgs/template-icons/fanscut.svg
+website: https://fanscut.com
+documentation: https://github.com/jhd3197/FansCut#readme
+categories:
+  - media
+  - video
+  - entertainment
+
+# First-party: floats to the top of the catalog.
+featured: true
+
+variables:
+  - name: HTTP_PORT
+    description: Port for the FansCut web app (auto-assigned)
+    type: port
+    default: "6464"
+    hidden: true
+  - name: MEDIA_PATH
+    description: Folder with your films and shows on this server (FansCut only reads it)
+    default: /media
+    required: true
+  - name: OUTPUT_PATH
+    description: Folder for the finished cuts. Give it one of its own, FansCut takes ownership of it
+    default: /media/fanscut
+    required: true
+  - name: FANSCUT_KEY
+    description: Key to open FansCut. Choose a long one, the web page asks for it once
+    type: password
+    required: true
+
+ports:
+  - port: "${HTTP_PORT}"
+    protocol: http
+    description: FansCut
+
+volumes:
+  - name: config
+    path: /config
+    description: FansCut settings
+  - name: data
+    path: /data
+    description: Library, cuts and working files
+
+# FansCut has no accounts and leaves its key off by default. These first settings
+# turn it on. They are copied once: FansCut saves its own changes afterwards.
+files:
+  - path: fanscut-first-start.yaml
+    content: |
+      server:
+        host: 0.0.0.0
+        port: 6464
+        auth: api_key
+        api_key: |-
+          ${FANSCUT_KEY}
+      paths:
+        data_dir: /data
+        output_dir: /output
+      library:
+        movies:
+          path: /media/movies
+        folder:
+          path: /media/tv
+
+requirements:
+  memory: 2GB
+  storage: 20GB
+
+endpoint:
+  service: fanscut
+  protocol: http
+  port_var: HTTP_PORT
+  path: /healthz
+
+compose:
+  services:
+    fanscut:
+      image: ghcr.io/jhd3197/fanscut:${VERSION:-0.1.13}
+      container_name: ${APP_NAME}
+      restart: unless-stopped
+      init: true
+      stop_grace_period: 30s
+      # Starts as root only to make its folders writable, then runs as PUID:PGID.
+      user: "0:0"
+      command:
+        - sh
+        - -c
+        - >-
+          if [ ! -f /config/config.yaml ]; then
+          (umask 077 && cat /first-start.yaml > /config/first-start.tmp)
+          && mv /config/first-start.tmp /config/config.yaml || exit 1; fi;
+          exec python -m fanscut serve --host 0.0.0.0 --port 6464
+      environment:
+        PUID: "1000"
+        PGID: "1000"
+        TZ: "Etc/UTC"
+      volumes:
+        - fanscut-config:/config
+        - fanscut-data:/data
+        - ./fanscut-first-start.yaml:/first-start.yaml:ro
+        - ${MEDIA_PATH}:/media:ro
+        - ${OUTPUT_PATH}:/output
+      ports:
+        - "${HTTP_PORT}:6464"
+      networks:
+        - default
+        - media
+      security_opt:
+        - no-new-privileges:true
+  volumes:
+    fanscut-config:
+    fanscut-data:
+  networks:
+    media:
+      name: serverkit-media
+
+post_install: |
+  FansCut is installed and running!
+
+  - Open the web app and enter the key you chose. It asks once in each browser.
+  - It looks for films in "movies" and shows in "tv", inside your media folder.
+  - Every film or show needs a folder of its own in there.
+  - Are yours somewhere else? Change it in Settings, All, Sources. Your media folder is called /media there.
+  - Add the folder for finished cuts to Plex or Jellyfin to watch them.
+  - A cut can be as large as the film it is made from, and needs about twice that while it is built.
+  - Radarr and Sonarr from this catalog share the "serverkit-media" network, so FansCut reaches them by container name.
+  - Keep FansCut on your own network. It is not made to be open to the internet.

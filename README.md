@@ -48,7 +48,7 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 - [💰 Finance](#-finance) — 5
 - [🎮 Gaming](#-gaming) — 2
 - [🏠 Home Automation](#-home-automation) — 6
-- [🎬 Media & Downloads](#-media--downloads) — 26
+- [🎬 Media & Downloads](#-media--downloads) — 27
 - [📈 Monitoring & Status](#-monitoring--status) — 18
 - [🌐 Networking & DNS](#-networking--dns) — 9
 - [📰 News & RSS](#-news--rss) — 2
@@ -64,7 +64,7 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 ## 📦 The Templates
 
 <!-- BEGIN TEMPLATE CATALOG -->
-**218 templates** and counting — grouped by primary category.
+**219 templates** and counting — grouped by primary category.
 
 ### 🤖 AI & LLM
 
@@ -239,6 +239,7 @@ No ServerKit yet? [Install it in one line](https://github.com/jhd3197/ServerKit#
 | **[Audiobookshelf](https://www.audiobookshelf.org)** | Self-hosted server for managing and streaming your audiobooks, podcasts, and ebooks. | [Install](https://serverkit.ai/templates/audiobookshelf) · [YAML](templates/audiobookshelf.yaml) |
 | **[Bazarr](https://www.bazarr.media)** | Companion to Sonarr and Radarr that downloads and manages subtitles for your media library | [Install](https://serverkit.ai/templates/bazarr) · [YAML](templates/bazarr.yaml) |
 | **[Calibre-Web](https://github.com/janeczku/calibre-web)** | Clean web interface for browsing, reading, and downloading books from a Calibre ebook library. | [Install](https://serverkit.ai/templates/calibre-web) · [YAML](templates/calibre-web.yaml) |
+| **[FansCut](https://fanscut.com)** | Skip filler, join films and make fan edits from the shows and movies you own. Your files stay untouched. | [Install](https://serverkit.ai/templates/fanscut) · [YAML](templates/fanscut.yaml) |
 | **[FlareSolverr](https://github.com/FlareSolverr/FlareSolverr)** | Proxy server that solves Cloudflare challenges — companion service for Prowlarr and the *arr stack | [Install](https://serverkit.ai/templates/flaresolverr) · [YAML](templates/flaresolverr.yaml) |
 | **[God's Eye View](https://github.com/bilawalsidhu/gods-eye-view)** 🚀 | Spy-satellite simulator in your browser — live aircraft, ships, satellites, earthquakes, and public cameras on a photorealistic 3D globe, with AI voice control. Runs a key-brokering server: put it behind authentication and set provider budget caps before exposing it. | [Install](https://serverkit.ai/templates/gods-eye-view) · [YAML](templates/gods-eye-view.yaml) |
 | **[Immich](https://immich.app)** | High-performance self-hosted photo and video backup solution with mobile apps | [Install](https://serverkit.ai/templates/immich) · [YAML](templates/immich.yaml) |
